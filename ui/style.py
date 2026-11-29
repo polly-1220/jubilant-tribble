@@ -110,7 +110,24 @@ CSS = f"""
   text-align: center; color: {MUTED}; background: #FFFFFF;
 }}
 
-.rb-footer {{ font-size: .78rem; color: {MUTED}; margin-top: 8px; }}
+.rb-footer {{ font-size: .78rem; color: {MUTED}; margin-top: 8px; display: flex; align-items: center; gap: 6px; }}
+
+/* ---------- Чайки (бо дрон називається «Чайка») ---------- */
+.rb-gull {{ display: inline-block; vertical-align: middle; flex: none; }}
+.rb-gull path {{ fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }}
+.rb-hero .rb-flock {{ position: absolute; right: 28px; top: 18px; width: 260px; height: 120px; color: #D6E5FB; pointer-events: none; }}
+.rb-flock .rb-gull {{ position: absolute; animation: rb-glide 9s ease-in-out infinite; }}
+.rb-flock .rb-gull svg {{ animation: rb-flap 1.4s ease-in-out infinite; transform-origin: 50% 60%; }}
+.rb-flock .g1 {{ left: 10px; top: 46px; width: 70px; }}
+.rb-flock .g2 {{ left: 110px; top: 10px; width: 48px; animation-delay: -3s; opacity: .8; }}
+.rb-flock .g2 svg {{ animation-delay: -.5s; }}
+.rb-flock .g3 {{ left: 190px; top: 60px; width: 34px; animation-delay: -6s; opacity: .6; }}
+.rb-flock .g3 svg {{ animation-delay: -.9s; }}
+@keyframes rb-glide {{ 0%, 100% {{ transform: translate(0, 0); }} 50% {{ transform: translate(-14px, -8px); }} }}
+@keyframes rb-flap {{ 0%, 100% {{ transform: scaleY(1); }} 50% {{ transform: scaleY(.55); }} }}
+@media (prefers-reduced-motion: reduce) {{ .rb-flock .rb-gull, .rb-flock .rb-gull svg {{ animation: none; }} }}
+@media (max-width: 700px) {{ .rb-hero .rb-flock {{ display: none; }} }}
+.rb-empty .rb-gull {{ display: block; margin: 0 auto 6px; width: 34px; color: #9DB0C8; }}
 
 /* ---------- Картки-лічильники (AI-аналіз) ---------- */
 .rb-stats {{ display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 4px 0 8px; }}
@@ -148,10 +165,18 @@ def inject():
     st.markdown(CSS, unsafe_allow_html=True)
 
 
+def gull(width="100%"):
+    """Чайка: дві вигнуті лінії-крила (SVG). Колір — як у тексту навколо."""
+    return (f'<svg viewBox="0 0 48 20" width="{width}" xmlns="http://www.w3.org/2000/svg">'
+            '<path d="M2 11 Q 13 -1 24 14 Q 35 -1 46 11"/></svg>')
+
+
 def hero(title_plain, title_color, subtitle, tag_text):
     """Банер угорі сторінки."""
     st.markdown(
         f"""<div class="rb-hero">
+        <div class="rb-flock"><span class="rb-gull g1">{gull()}</span>
+        <span class="rb-gull g2">{gull()}</span><span class="rb-gull g3">{gull()}</span></div>
         <span class="rb-tag">{tag_text}</span>
         <h1>{title_plain}<span>{title_color}</span></h1>
         <p>{subtitle}</p></div>""",
@@ -178,7 +203,7 @@ def html(s):
 
 
 def empty(text):
-    html(f'<div class="rb-empty">{text}</div>')
+    html(f'<div class="rb-empty"><span class="rb-gull">{gull()}</span>{text}</div>')
 
 
 def stats_row(cards):

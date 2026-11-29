@@ -30,6 +30,12 @@ def facade_svg(by_sector, selected):
     parts = [f'<svg viewBox="0 0 {W} {H}" xmlns="http://www.w3.org/2000/svg" '
              f'style="width:100%;max-width:640px;height:auto;display:block;margin:0 auto;font-family:Montserrat,sans-serif">']
 
+    # Чайки над дахом — просто для настрою (дрон же «Чайка»)
+    for gx, gy, gw in ((X0 + FW - 215, Y0 - 58, 44), (X0 + FW - 160, Y0 - 66, 30)):
+        k = gw / 48   # той самий малюнок, що й style.gull(), лише зменшений
+        parts.append(f'<path transform="translate({gx} {gy}) scale({k:.3f})" '
+                     f'd="M2 11 Q 13 -1 24 14 Q 35 -1 46 11" fill="none" stroke="{muted}" '
+                     f'stroke-width="{2.4 / k:.2f}" stroke-linecap="round" stroke-linejoin="round"/>')
     # Дах і парапет
     parts.append(f'<rect x="{X0 - 12}" y="{Y0 - 26}" width="{FW + 24}" height="26" '
                  f'fill="#E4EAF2" stroke="{ink}" stroke-width="1.5"/>')
