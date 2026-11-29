@@ -70,7 +70,7 @@ CSS = f"""
   color: #FFFFFF;
 }}
 .rb-hero h1 span {{ color: #7FB2FF; }}
-.rb-hero p {{ margin: 6px 0 0; font-size: 1rem; color: #C9D8EE; max-width: 640px; }}
+.rb-hero p {{ margin: 6px 0 0; font-size: 1rem; color: #C9D8EE; max-width: 520px; }}
 .rb-tag {{
   display: inline-block; margin-bottom: 10px;
   font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
@@ -183,6 +183,38 @@ CSS = f"""
   100% {{ left: calc(100% + 80px); top: 4px; }}
 }}
 @media (prefers-reduced-motion: reduce) {{ .rb-flyby {{ display: none; }} .rb-mascot:hover {{ transform: none; }} }}
+
+/* ---------- Каракулі «від руки» ---------- */
+.rb-doodle {{ position: absolute; pointer-events: none; color: #FFD447; }}
+.rb-doodle svg {{ display: block; width: 100%; height: auto; overflow: visible; }}
+.rb-doodle path {{ fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }}
+.rb-hand {{ font-style: italic; font-weight: 700; letter-spacing: .01em; }}
+.rb-note-arrow {{ right: 138px; bottom: 6px; width: 100px; }}
+.rb-note-arrow .rb-hand {{ position: absolute; right: 100%; top: -2px; margin-right: 4px; font-size: .9rem; transform: rotate(-5deg); white-space: nowrap; }}
+.rb-hero h1 .rb-spark {{ display: inline-block; width: .42em; margin-left: .12em; vertical-align: .9em; color: #FFD447; }}
+.rb-hero h1 .rb-spark.small {{ width: .26em; margin-left: .02em; vertical-align: 1.5em; color: #FFFFFF; }}
+.rb-hero h1 .rb-spark svg {{ display: block; width: 100%; height: auto; }}
+.rb-hero h1 .rb-spark path {{ fill: none; stroke: currentColor; stroke-linecap: round; }}
+@media (max-width: 900px) {{ .rb-note-arrow {{ display: none; }} }}
+
+/* Підкреслення маркером під заголовками розділів */
+[data-testid="stMain"] h3 {{
+  display: inline-block; padding-bottom: 8px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 12' preserveAspectRatio='none'%3E%3Cpath d='M3 8 C 40 3, 80 11, 120 6 S 180 4, 197 7' fill='none' stroke='%23FFD447' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E") left bottom / 100% 12px no-repeat;
+}}
+
+/* Наліпка-записка в бічній панелі */
+.rb-sticky {{
+  position: relative; margin: 18px 6px 6px; padding: 16px 14px 12px;
+  background: #FFF3A8; color: #3B3320; font-size: .84rem; line-height: 1.55;
+  transform: rotate(-2deg); box-shadow: 0 6px 12px rgba(15,42,74,.15);
+  border-radius: 2px 2px 14px 2px;
+}}
+.rb-sticky::before {{ content: ""; position: absolute; top: -9px; left: 50%; width: 70px; height: 18px;
+  transform: translateX(-50%) rotate(3deg); background: rgba(190, 215, 255, .75); }}
+.rb-sticky b {{ display: block; font-style: italic; margin-bottom: 4px; }}
+.rb-sticky s {{ opacity: .6; }}
+.rb-credit {{ font-size: .78rem; color: {MUTED}; font-style: italic; margin-top: 4px; }}
 .rb-empty .rb-pet {{ display: block; margin: 0 auto 4px; width: 62px; }}
 .rb-empty .rb-pet svg, .rb-footer .rb-pet svg {{ display: block; width: 100%; height: auto; }}
 .rb-footer .rb-pet {{ width: 40px; flex: none; }}
@@ -281,6 +313,25 @@ def mascot_in_svg(x, y, width):
                              f'height="{height:.1f}" viewBox="0 0 130 120"', 1)
 
 
+# Каракулі «від руки»: кривенька стрілка і зірочка-блискітка
+ARROW_SVG = ('<svg viewBox="0 0 120 50" xmlns="http://www.w3.org/2000/svg">'
+             '<path d="M6 10 C 30 34, 70 44, 108 30"/>'
+             '<path d="M96 22 L 110 29 L 99 41"/></svg>')
+SPARK_SVG = ('<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">'
+             '<path d="M12 2 L12 22 M2 12 L22 12 M5 5 L19 19 M19 5 L5 19" '
+             'style="stroke-width:2.2"/></svg>')
+
+
+def sticky_note():
+    """Жовта записка-наліпка зі списком справ (для бічної панелі)."""
+    html('<div class="rb-sticky"><b>Справи на сьогодні:</b>'
+         '<s>1. зібрати дрон</s><br>'
+         '<s>2. написати програму</s><br>'
+         '3. знайти всі тріщини<br>'
+         '4. не впустити дрон<br>'
+         '5. погодувати чайку</div>')
+
+
 # Що каже чайка, якщо навести на неї мишку (одна фраза на сесію)
 GULL_PHRASES = [
     "Ка-ка! Я тут головна по тріщинах.",
@@ -311,8 +362,9 @@ def hero(title_plain, title_color, subtitle, tag_text):
         <span class="rb-flyby">{gull()}</span>
         <div class="rb-mascot">{_mascot()}<i class="rb-drop"></i><i class="rb-splat"></i></div>
         <div class="rb-say">{gull_says()}</div>
+        <div class="rb-doodle rb-note-arrow"><span class="rb-hand">це Чайка</span>{ARROW_SVG}</div>
         <span class="rb-tag">{tag_text}</span>
-        <h1>{title_plain}<span>{title_color}</span></h1>
+        <h1>{title_plain}<span>{title_color}</span><i class="rb-spark">{SPARK_SVG}</i><i class="rb-spark small">{SPARK_SVG}</i></h1>
         <p>{subtitle}</p></div>""",
         unsafe_allow_html=True,
     )

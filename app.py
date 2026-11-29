@@ -62,8 +62,11 @@ with st.sidebar:
                            else "AI-модель: заглушка",
                            "#16B877" if config.CRACK_MODEL_PATH.exists() else "#FFC83D"))
     style.html("<div>" + "".join(rows) + "</div>")
+    style.sticky_note()
     style.html(f'<div class="rb-footer">{style.mascot_html(40)}'
                'ReBuildDrone · локальна версія, працює без інтернету</div>')
+    style.html('<div class="rb-credit">зроблено школяркою для конкурсу, '
+               'з великою любов\'ю до чайок</div>')
 
 # ---------- Банер ----------
 style.hero("ReBuild", "Drone",
