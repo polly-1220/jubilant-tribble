@@ -129,9 +129,33 @@ CSS = f"""
 @media (max-width: 700px) {{ .rb-hero .rb-flock {{ display: none; }} }}
 .rb-mascot {{ position: absolute; right: 26px; bottom: -6px; width: 128px; pointer-events: auto; }}
 .rb-mascot svg {{ display: block; width: 100%; height: auto; transform-origin: 50% 90%;
-  animation: rb-peck 6s ease-in-out infinite; filter: drop-shadow(0 4px 6px rgba(0,0,0,.25)); }}
-@keyframes rb-peck {{ 0%, 80%, 100% {{ transform: rotate(0); }} 86% {{ transform: rotate(-7deg); }} 92% {{ transform: rotate(2deg); }} }}
-@media (prefers-reduced-motion: reduce) {{ .rb-mascot svg {{ animation: none; }} }}
+  animation: rb-gull-life 8s ease-in-out infinite; filter: drop-shadow(0 4px 6px rgba(0,0,0,.25)); }}
+/* Цикл 8 с: чайка кліває головою, потім присідає... і робить «бомбочку» */
+@keyframes rb-gull-life {{
+  0%, 14%, 30%, 58%, 76%, 100% {{ transform: rotate(0) scale(1, 1); }}
+  20% {{ transform: rotate(-7deg); }}  25% {{ transform: rotate(2deg); }}
+  62% {{ transform: scale(1.04, .93); }}  68% {{ transform: scale(1.05, .9) rotate(-3deg); }}
+  72% {{ transform: scale(.98, 1.04); }}
+}}
+.rb-drop, .rb-splat {{ position: absolute; opacity: 0; pointer-events: none; }}
+.rb-drop {{ left: 82%; top: 58%; width: 10%; aspect-ratio: 3 / 4; background: #FFFFFF;
+  border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; box-shadow: inset -1px -1px 0 #C9D3DF;
+  animation: rb-drop 8s ease-in infinite; }}
+@keyframes rb-drop {{
+  0%, 69% {{ opacity: 0; transform: translateY(0); }}
+  70% {{ opacity: 1; transform: translateY(0); }}
+  80% {{ opacity: 1; transform: translateY(200%); }}
+  81%, 100% {{ opacity: 0; transform: translateY(200%); }}
+}}
+.rb-splat {{ left: 72%; top: 84%; width: 26%; height: 8%; background: #FFFFFF; border-radius: 50%;
+  box-shadow: -9px 2px 0 -2px #FFFFFF, 10px 3px 0 -2px #FFFFFF, 0 -4px 0 -3px #FFFFFF; animation: rb-splat 8s ease-out infinite; }}
+@keyframes rb-splat {{
+  0%, 79% {{ opacity: 0; transform: scale(.2); }}
+  82% {{ opacity: 1; transform: scale(1.15); }}
+  86%, 95% {{ opacity: 1; transform: scale(1); }}
+  100% {{ opacity: 0; transform: scale(1); }}
+}}
+@media (prefers-reduced-motion: reduce) {{ .rb-mascot svg {{ animation: none; }} .rb-drop, .rb-splat {{ display: none; }} }}
 @media (max-width: 900px) {{ .rb-mascot {{ width: 92px; right: 12px; }} .rb-hero p {{ padding-right: 90px; }} }}
 .rb-empty .rb-pet {{ display: block; margin: 0 auto 4px; width: 62px; }}
 .rb-empty .rb-pet svg, .rb-footer .rb-pet svg {{ display: block; width: 100%; height: auto; }}
@@ -237,7 +261,7 @@ def hero(title_plain, title_color, subtitle, tag_text):
         f"""<div class="rb-hero">
         <div class="rb-flock"><span class="rb-gull g1">{gull()}</span>
         <span class="rb-gull g2">{gull()}</span><span class="rb-gull g3">{gull()}</span></div>
-        <div class="rb-mascot">{_mascot()}</div>
+        <div class="rb-mascot">{_mascot()}<i class="rb-drop"></i><i class="rb-splat"></i></div>
         <span class="rb-tag">{tag_text}</span>
         <h1>{title_plain}<span>{title_color}</span></h1>
         <p>{subtitle}</p></div>""",
