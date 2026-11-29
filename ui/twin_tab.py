@@ -61,7 +61,6 @@ def model_url():
 # ---------- Розділ ----------
 def render():
     st.subheader("3D-двійник макета")
-    style.meme_line("twin")
     survey_id = db.get_active_survey_id()
     url = model_url()
     is_test = url is None

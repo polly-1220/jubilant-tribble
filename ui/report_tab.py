@@ -14,10 +14,10 @@ def sector_grid(sectors):
     for name in config.SECTOR_NAMES:
         s = sectors[name]
         tiles.append(
-            f'<div style="background:{s["color"]};border:2px solid {style.INK};'
-            f'border-radius:16px;box-shadow:3px 3px 0 {style.INK};padding:10px 12px;'
-            f'color:{style.INK}"><div style="font-family:Unbounded,sans-serif;font-weight:800;'
-            f'font-size:1.3rem">{name}</div><div style="font-size:.85rem">'
+            f'<div style="background:#fff;border:1px solid {style.LINE};'
+            f'border-top:5px solid {s["color"]};border-radius:8px;padding:10px 12px;'
+            f'color:{style.INK}"><div style="font-weight:800;'
+            f'font-size:1.2rem">{name}</div><div style="font-size:.85rem;color:{style.MUTED}">'
             f'підтв. {s["confirmed"]} · знімків {s["images"]}</div></div>')
     style.html('<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;'
                'max-width:520px;margin:6px 0 14px">' + "".join(tiles) + "</div>")
@@ -25,7 +25,6 @@ def sector_grid(sectors):
 
 def render():
     st.subheader("PDF-звіт")
-    style.show_sticker("тут без мемів: звіт серйозний", "#7CD3FF", 2)
     survey_id = db.get_active_survey_id()
     survey = db.get_survey(survey_id)
     st.write(f"Обстеження: **{survey['name']}** (змінити — у бічній панелі ліворуч)")

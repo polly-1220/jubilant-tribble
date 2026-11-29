@@ -16,32 +16,32 @@
 <head>
 <meta charset="utf-8">
 <style>
-  /* Шрифти беремо з папки static/fonts застосунку — без інтернету */
+  /* Шрифт беремо з папки static/fonts застосунку — без інтернету */
   @font-face { font-family: Manrope; src: url('/app/static/fonts/manrope-latin.woff2') format('woff2'); font-weight: 200 800; unicode-range: U+0000-00FF, U+2000-206F; }
   @font-face { font-family: Manrope; src: url('/app/static/fonts/manrope-cyrillic.woff2') format('woff2'); font-weight: 200 800; unicode-range: U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
-  @font-face { font-family: Unbounded; src: url('/app/static/fonts/unbounded-latin.woff2') format('woff2'); font-weight: 200 900; unicode-range: U+0000-00FF, U+2000-206F; }
-  @font-face { font-family: Unbounded; src: url('/app/static/fonts/unbounded-cyrillic.woff2') format('woff2'); font-weight: 200 900; unicode-range: U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
-  :root { --ink: #0F2A4A; }
+  :root { --ink: #0F2A4A; --line: #D3DDEA; --muted: #5E7391; }
   html, body { margin: 0; padding: 0; font-family: Manrope, -apple-system, sans-serif; background: transparent; color: var(--ink); }
-  #wrap { position: relative; width: calc(100% - 8px); height: 536px; border-radius: 24px; overflow: hidden;
-          border: 2px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); }
+  #wrap { position: relative; width: 100%; height: 536px; border-radius: 12px; overflow: hidden;
+          border: 1px solid var(--line); box-sizing: border-box; }
   canvas { display: block; }
   #toolbar { position: absolute; top: 12px; right: 12px; display: flex; gap: 8px; }
-  button { font: inherit; font-weight: 700; font-size: 13px; padding: 7px 14px; border-radius: 999px;
-           border: 2px solid var(--ink); background: #fff; color: var(--ink); cursor: pointer;
-           box-shadow: 2px 2px 0 var(--ink); transition: transform .08s, box-shadow .08s; }
-  button:hover { transform: translate(-1px,-1px); box-shadow: 3px 3px 0 var(--ink); }
-  button:active { transform: translate(2px,2px); box-shadow: 0 0 0 var(--ink); }
-  button.primary { background: #1E6BFF; color: #fff; }
-  #legend { position: absolute; left: 12px; bottom: 12px; background: #fff; padding: 8px 12px; border-radius: 14px;
-            border: 2px solid var(--ink); box-shadow: 2px 2px 0 var(--ink); font-size: 12px; line-height: 1.7; }
-  .sw { display: inline-block; width: 11px; height: 11px; border-radius: 50%; vertical-align: -1px; margin-right: 6px; border: 1.5px solid var(--ink); }
-  #mode { position: absolute; left: 12px; top: 58px; background: #9BE7FF; padding: 6px 12px; border-radius: 999px; font-size: 13px;
-          border: 2px solid var(--ink); box-shadow: 2px 2px 0 var(--ink); max-width: calc(100% - 50px); transform: rotate(-1deg); }
-  #tip { position: absolute; pointer-events: none; background: #fff; color: var(--ink); font-size: 12px; padding: 7px 10px; border-radius: 12px;
-         border: 2px solid var(--ink); box-shadow: 2px 2px 0 var(--ink); display: none; white-space: nowrap; }
-  #tip b { font-family: Unbounded, sans-serif; }
+  button { font: inherit; font-weight: 600; font-size: 13px; padding: 7px 14px; border-radius: 6px;
+           border: 1px solid #C3D0E1; background: #fff; color: var(--ink); cursor: pointer;
+           box-shadow: 0 1px 2px rgba(15,42,74,.08); }
+  button:hover { border-color: #1E6BFF; }
+  button.primary { background: #1E6BFF; border-color: #1E6BFF; color: #fff; }
+  button.primary:hover { background: #1557D6; }
+  #legend { position: absolute; left: 12px; bottom: 12px; background: rgba(255,255,255,.94); padding: 8px 12px; border-radius: 8px;
+            border: 1px solid var(--line); font-size: 12px; line-height: 1.7; }
+  #legend .ttl { font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; vertical-align: -1px; margin-right: 6px; }
+  #mode { position: absolute; left: 12px; top: 12px; background: rgba(255,255,255,.94); padding: 7px 12px; border-radius: 8px; font-size: 12.5px;
+          border: 1px solid var(--line); max-width: calc(100% - 290px); color: var(--muted); }
+  #mode b { color: var(--ink); }
+  #tip { position: absolute; pointer-events: none; background: #0F2A4A; color: #fff; font-size: 12px; padding: 7px 10px; border-radius: 6px;
+         display: none; white-space: nowrap; box-shadow: 0 4px 12px rgba(15,42,74,.25); }
   #err { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; text-align: center; padding: 20px; color: #7a1f1f; background: #FFE4EA; }
+  @media (max-width: 560px) { #mode { top: 56px; max-width: calc(100% - 50px); } }
 </style>
 <script type="importmap">
   { "imports": { "three": "./three/three.module.js", "three/addons/": "./three/addons/" } }
@@ -55,7 +55,8 @@
     <button id="btnShot" class="primary" title="Зберегти картинку для PDF-звіту">Знімок для звіту</button>
   </div>
   <div id="legend">
-    <div><span class="sw" style="background:#34D399"></span>0 підтверджених тріщин</div>
+    <div class="ttl">Підтверджені тріщини</div>
+    <div><span class="sw" style="background:#34D399"></span>0</div>
     <div><span class="sw" style="background:#FFC83D"></span>1–2</div>
     <div><span class="sw" style="background:#FF4D6D"></span>3 і більше</div>
   </div>
@@ -87,7 +88,7 @@ renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 wrap.prepend(renderer.domElement);
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color('#EEF5FF');
+scene.background = new THREE.Color('#E9EEF4');
 const camera = new THREE.PerspectiveCamera(45, 1, 0.01, 1000);
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true;
@@ -95,8 +96,8 @@ controls.enableDamping = true;
 // Світло: м'яке «небо» + сонце з тінями
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-scene.add(new THREE.HemisphereLight(0xffffff, 0xb0c0d6, 1.5));
-const sun = new THREE.DirectionalLight(0xfff6ea, 2.2);
+scene.add(new THREE.HemisphereLight(0xffffff, 0xaab4c0, 1.4));
+const sun = new THREE.DirectionalLight(0xffffff, 2.3);
 sun.position.set(6, 10, 8);
 sun.castShadow = true;
 sun.shadow.mapSize.set(2048, 2048);
@@ -105,12 +106,12 @@ sun.shadow.bias = -0.0005;
 scene.add(sun);
 // «Земля», на яку падає тінь, і ледь помітна сітка
 const ground = new THREE.Mesh(new THREE.CircleGeometry(14, 64),
-  new THREE.MeshStandardMaterial({ color: 0xE4EDF8, roughness: 1 }));
+  new THREE.MeshStandardMaterial({ color: 0xDCE2E9, roughness: 1 }));
 ground.rotation.x = -Math.PI / 2;
 ground.position.y = -0.002;
 ground.receiveShadow = true;
 scene.add(ground);
-const grid = new THREE.GridHelper(28, 56, 0xcbdcf2, 0xdde8f6);
+const grid = new THREE.GridHelper(28, 56, 0xbcc7d4, 0xcfd7e1);
 grid.material.transparent = true;
 grid.material.opacity = 0.55;
 scene.add(grid);
@@ -128,8 +129,11 @@ let homeView = null;
 function resize() {
   const w = wrap.clientWidth || window.innerWidth;
   renderer.setSize(w, HEIGHT);
-  camera.aspect = w / HEIGHT;
+  const aspect = w / HEIGHT;
+  if (Math.abs(aspect - camera.aspect) < 1e-3) return;
+  camera.aspect = aspect;
   camera.updateProjectionMatrix();
+  if (lastFit && !userMoved) fitCamera(lastFit.box, lastFit.dir, lastFit.k);
 }
 window.addEventListener('resize', resize);
 
@@ -141,13 +145,33 @@ B.H = B.base + B.floorH * 3;
 function mat(color, opts = {}) {
   return new THREE.MeshStandardMaterial(Object.assign({ color, roughness: 0.85 }, opts));
 }
+// Текстура бетонних панелей: світлі плити з тонкими швами
+function panelTexture() {
+  const c = document.createElement('canvas');
+  c.width = c.height = 256;
+  const g = c.getContext('2d');
+  g.fillStyle = '#D9DDE2'; g.fillRect(0, 0, 256, 256);
+  for (let i = 0; i < 900; i++) {           // легка «зернистість» бетону
+    const v = 200 + Math.floor(Math.random() * 30);
+    g.fillStyle = `rgba(${v},${v + 3},${v + 6},0.5)`;
+    g.fillRect(Math.random() * 256, Math.random() * 256, 2, 2);
+  }
+  g.strokeStyle = '#B9C0C8'; g.lineWidth = 3;
+  g.strokeRect(1.5, 1.5, 253, 253);         // шви між панелями
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.repeat.set(3, 3);
+  return t;
+}
 const M = {
-  wall: mat(0xF1ECE4), plinth: mat(0x9E978E), band: mat(0xDCD5CB), parapet: mat(0xD2CBC1),
-  frame: mat(0xFFFFFF, { roughness: 0.5 }), sill: mat(0xC9C2B8),
-  glass: mat(0x6F93BA, { roughness: 0.12, metalness: 0.35 }),
-  door: mat(0x5B4636, { roughness: 0.7 }), roof: mat(0x8E8A94), unit: mat(0xB8B4BE),
-  rail: mat(0x2E3E56, { roughness: 0.4, metalness: 0.5 }),
-  railGlass: mat(0xBFD9F2, { transparent: true, opacity: 0.35, roughness: 0.1 }),
+  wall: mat(0xffffff, { map: panelTexture() }), plinth: mat(0x4A525C), band: mat(0xC5CBD2), parapet: mat(0xB9C0C8),
+  frame: mat(0x39424D, { roughness: 0.45, metalness: 0.4 }), sill: mat(0xAEB5BD),
+  glass: mat(0x2F4A66, { roughness: 0.08, metalness: 0.6 }),
+  door: mat(0x2B3440, { roughness: 0.6 }), roof: mat(0x6B737D), unit: mat(0x9AA2AB),
+  rail: mat(0x39424D, { roughness: 0.4, metalness: 0.5 }),
+  railGlass: mat(0xBFD3E6, { transparent: true, opacity: 0.3, roughness: 0.1 }),
+  pipe: mat(0x8A929B, { roughness: 0.5, metalness: 0.3 }),
 };
 
 function box(w, h, d, material, x, y, z, parent = modelRoot) {
@@ -224,12 +248,19 @@ function buildTestHouse() {
     for (const u of [-0.75, 0.75]) { windowAt('left', u, yMid); windowAt('right', u, yMid); }
   }
 
-  // Напівпрозорі зони секторів на фасаді
+  // Водостічні труби на передніх кутах
+  for (const sx of [-1, 1]) {
+    const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, H + 0.1, 12), M.pipe);
+    pipe.position.set(sx * (W / 2 - 0.12), (H + 0.1) / 2, D / 2 + 0.08);
+    modelRoot.add(pipe);
+  }
+
+  // Зони секторів на фасаді (колір — за кількістю підтверджених тріщин)
   SECTORS.forEach((name, i) => {
     const row = Math.floor(i / 3), col = i % 3;
     const floor = 2 - row;
     const zone = new THREE.Mesh(new THREE.PlaneGeometry(W / 3 - 0.08, floorH - 0.08),
-      new THREE.MeshBasicMaterial({ color: 0x34D399, transparent: true, opacity: 0.3, depthWrite: false }));
+      new THREE.MeshBasicMaterial({ color: 0x34D399, transparent: true, opacity: 0, depthWrite: false }));
     zone.position.set(colX(col), base + floor * floorH + floorH / 2, D / 2 + 0.16);
     zone.name = name;
     zone.userData.sector = name;
@@ -243,7 +274,7 @@ function buildTestHouse() {
 
   modelRoot.traverse((o) => { if (o.isMesh && !o.material.transparent) { o.castShadow = true; o.receiveShadow = true; } });
   modelSize = 5;
-  fitCamera(new THREE.Box3().setFromObject(modelRoot), new THREE.Vector3(0.5, 0.32, 1), 1.2);
+  fitCamera(new THREE.Box3().setFromObject(modelRoot), new THREE.Vector3(0.5, 0.3, 1), 0.62);
 }
 
 // ---------- Модель maket.glb ----------
@@ -262,21 +293,33 @@ function loadGlb(url) {
       obj.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
       modelRoot.add(obj);
       modelSize = 4;
-      fitCamera(new THREE.Box3().setFromObject(modelRoot), new THREE.Vector3(0.45, 0.4, 1), 1.35);
+      fitCamera(new THREE.Box3().setFromObject(modelRoot), new THREE.Vector3(0.45, 0.4, 1), 0.7);
       resolve();
     }, undefined, reject);
   });
 }
 
-function fitCamera(box, dir, k = 0.95) {
+// Ставимо камеру так, щоб уся модель вміщалася і по висоті, і по ширині вікна.
+// k < 1 — ближче, k > 1 — далі.
+let lastFit = null;       // останнє «вписування» — щоб повторити його, коли міняється ширина
+let userMoved = false;    // користувач уже покрутив камеру — тоді її не чіпаємо
+function fitCamera(box, dir, k = 1) {
+  lastFit = { box: box.clone(), dir: dir.clone().normalize(), k };
   const center = box.getCenter(new THREE.Vector3());
   const size = box.getSize(new THREE.Vector3()).length();
-  const pos = center.clone().add(dir.normalize().multiplyScalar(size * k));
+  const vfov = THREE.MathUtils.degToRad(camera.fov);
+  const hfov = 2 * Math.atan(Math.tan(vfov / 2) * camera.aspect);
+  // Відстань, щоб модель вмістилася по висоті, і окремо — по ширині (з невеликим запасом)
+  const distV = k * size / (2 * Math.tan(vfov / 2));
+  const distH = 0.9 * size / (2 * Math.tan(hfov / 2));
+  const dist = Math.max(distV, distH);
+  const pos = center.clone().add(lastFit.dir.clone().multiplyScalar(dist));
   homeView = { pos, target: center };
   camera.position.copy(pos);
   controls.target.copy(center);
   controls.update();
 }
+controls.addEventListener('start', () => { userMoved = true; });
 
 function clearGroup(g) {
   while (g.children.length) {
@@ -290,15 +333,14 @@ function makeLabel(text, color) {
   const cnv = document.createElement('canvas');
   cnv.width = 256; cnv.height = 96;
   const ctx = cnv.getContext('2d');
-  ctx.fillStyle = '#ffffff';
-  ctx.beginPath(); ctx.roundRect(4, 4, 248, 88, 18); ctx.fill();
-  ctx.strokeStyle = '#0F2A4A'; ctx.lineWidth = 6; ctx.stroke();
-  ctx.fillStyle = color; ctx.beginPath(); ctx.arc(34, 48, 14, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-  ctx.fillStyle = '#111'; ctx.font = '800 40px Unbounded, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillText(text, 144, 50);
+  ctx.fillStyle = 'rgba(15,42,74,0.92)';
+  ctx.beginPath(); ctx.roundRect(4, 10, 248, 76, 10); ctx.fill();
+  ctx.fillStyle = color; ctx.fillRect(4, 10, 14, 76);          // смужка кольору статусу
+  ctx.fillStyle = '#ffffff'; ctx.font = '700 38px Manrope, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(text, 136, 50);
   const sprite = new THREE.Sprite(new THREE.SpriteMaterial({
     map: new THREE.CanvasTexture(cnv), depthTest: false, transparent: true }));
-  const s = modelSize * 0.09;
+  const s = modelSize * 0.075;
   sprite.scale.set(s * 2.67, s, 1);
   sprite.renderOrder = 10;
   return sprite;
@@ -318,13 +360,12 @@ function updateSectors() {
       const zone = tiles[name];
       const sel = name === selected;
       zone.material.color.set(st.color);
-      zone.material.opacity = sel ? 0.55 : (st.confirmed ? 0.4 : 0.2);
-      zone.userData.edge.material.color.set(sel ? 0x0F2A4A : st.color);
-      zone.userData.edge.material.opacity = sel ? 1 : 0.9;
+      zone.material.opacity = sel ? 0.35 : (st.confirmed ? 0.28 : 0);
+      zone.userData.edge.material.color.set(sel ? 0x1E6BFF : st.color);
+      zone.userData.edge.material.opacity = sel ? 1 : 0.85;
       const label = makeLabel(`${name} · ${st.confirmed}`, st.color);
       label.position.copy(zone.position).add(new THREE.Vector3(0, 0.38, 0.05));
-      label.scale.multiplyScalar(1.05);
-      label.userData.sector = name;
+            label.userData.sector = name;
       markerRoot.add(label);
     }
     return;
@@ -346,7 +387,7 @@ function updateSectors() {
     markerRoot.add(disc);
     if (name === selected) {
       const ring = new THREE.Mesh(new THREE.RingGeometry(r * 1.02, r * 1.15, 48),
-        new THREE.MeshBasicMaterial({ color: 0x1565c0, side: THREE.DoubleSide, depthWrite: false }));
+        new THREE.MeshBasicMaterial({ color: 0x1E6BFF, side: THREE.DoubleSide, depthWrite: false }));
       ring.position.copy(disc.position); ring.quaternion.copy(disc.quaternion);
       markerRoot.add(ring);
     }
@@ -362,7 +403,7 @@ function updateModeText() {
   if (args.mode === 'mark') {
     el.innerHTML = `<b>Розмітка:</b> клікни на моделі, де сектор <b>${args.mark_sector}</b>`;
   } else {
-    el.innerHTML = 'Клікни на сектор — побачиш знахідки. Мишка крутить, коліщатко зумить.';
+    el.innerHTML = 'Клік по сектору — список знахідок. Обертання — мишею, масштаб — коліщатком.';
   }
 }
 
@@ -386,7 +427,7 @@ async function onRender(newArgs) {
     }
   }
   // Чекаємо шрифт для підписів (інакше перший раз намалюється звичайним шрифтом)
-  try { await document.fonts.load('800 40px Unbounded'); } catch (e) { /* не страшно */ }
+  try { await document.fonts.load('700 38px Manrope'); } catch (e) { /* не страшно */ }
   updateSectors();
   updateModeText();
 }
@@ -450,6 +491,7 @@ renderer.domElement.addEventListener('pointerleave', () => { tip.style.display =
 // ---------- Кнопки ----------
 document.getElementById('btnReset').onclick = () => {
   if (!homeView) return;
+  userMoved = false;
   camera.position.copy(homeView.pos);
   controls.target.copy(homeView.target);
   controls.update();

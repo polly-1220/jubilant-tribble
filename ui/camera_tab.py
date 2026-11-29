@@ -93,7 +93,7 @@ def live_camera():
         if cam.running:
             st.info("Камера вмикається… (якщо macOS питає дозвіл на камеру — дозволь)")
         else:
-            style.empty(f"<b>{style.meme('camera_off')}.</b><br>Натисни «Увімкнути камеру» "
+            style.empty("<b>Камера вимкнена.</b><br>Натисни «Увімкнути камеру» "
                         "або імпортуй фото нижче.")
         return
 
@@ -134,7 +134,7 @@ def gallery():
     items = captures.list_captures()
     st.subheader(f"Знімки · {len(items)}")
     if not items:
-        style.empty(style.meme("empty_gallery"))
+        style.empty("Знімків ще немає.")
         return
     show = st.slider("Скільки показувати", 3, max(3, min(60, len(items))),
                      min(9, max(3, len(items))), 3) if len(items) > 3 else len(items)

@@ -20,7 +20,6 @@ def render():
     # ---------- Яка модель працює ----------
     det = detector.get_detector()
     if detector.is_stub():
-        style.show_sticker(style.meme("stub"), "#FFC83D", -2)
         st.warning(f"Файл AI-моделі `models/{config.CRACK_MODEL_PATH.name}` не знайдено. "
                    f"Працює **{det.name}**. Числа «впевненості» заглушки умовні.")
     else:
@@ -28,8 +27,7 @@ def render():
 
     items = captures.list_captures()
     if not items:
-        style.empty("Ще немає знімків. Зроби їх у розділі «Зйомка».<br>"
-                    + style.meme("empty_gallery"))
+        style.empty("Ще немає знімків. Зроби їх у розділі «Зйомка».")
         return
 
     # ---------- Запуск аналізу ----------
@@ -99,7 +97,7 @@ def review_capture(cap_id, conf):
             st.rerun()
 
     if not a["findings"]:
-        style.empty(f"<b>На цьому знімку тріщин не знайдено.</b><br>{style.meme('no_findings')}")
+        style.empty("<b>На цьому знімку тріщин не знайдено.</b>")
         return
 
     st.caption(f"Число біля кожної знахідки — {CONF_NOTE}.")

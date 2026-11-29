@@ -42,7 +42,7 @@ def live_panel(threshold):
 
     # ---------- Стан зв'язку ----------
     if not snap["running"]:
-        style.empty(f"<b>Дрон не підключено.</b><br>{style.meme('sleep')}")
+        style.empty("<b>Дрон не підключено.</b><br>Натисни «Підключити».")
         return
     if snap["error"]:
         st.error(snap["error"])
@@ -57,12 +57,14 @@ def live_panel(threshold):
 
     # ---------- Великий індикатор ----------
     if data["stable"]:
-        bg = "linear-gradient(120deg, #B8FFE4, #2EE6A6)"
-        text, sub = f"СТАБІЛЬНО · {data['stable_for']:.1f} с", style.meme("stable")
+        edge = "#16B877"
+        text = f"СТАБІЛЬНО · {data['stable_for']:.1f} с"
+        sub = "Гіроскоп нижче порогу — можна знімати."
     else:
-        bg = "linear-gradient(120deg, #FFD0DC, #FF7A95)"
-        text, sub = "НЕСТАБІЛЬНО", style.meme("unstable")
-    style.html(f'<div class="rb-status" style="background:{bg}"><b>{text}</b>'
+        edge = "#FF4D6D"
+        text = "НЕСТАБІЛЬНО"
+        sub = "Гіроскоп вище порогу — тримай дрон рівніше."
+    style.html(f'<div class="rb-status" style="border-left-color:{edge}"><b style="color:{edge}">{text}</b>'
                f'<small>{sub}</small></div>')
     st.write("")
 
