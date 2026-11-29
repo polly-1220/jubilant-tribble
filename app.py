@@ -5,7 +5,7 @@ ReBuildDrone — головний файл застосунку.
 import streamlit as st
 
 from core import config, db
-from ui import ai_tab, camera_tab, drone_tab, report_tab, style, twin_tab
+from ui import ai_tab, camera_tab, drone_tab, facade_tab, report_tab, style
 
 # Налаштування сторінки (має бути першою командою Streamlit)
 st.set_page_config(page_title="ReBuildDrone", page_icon=str(config.STATIC_DIR / "icon.png"),
@@ -61,9 +61,6 @@ with st.sidebar:
     rows.append(style.pill("AI-модель: є" if config.CRACK_MODEL_PATH.exists()
                            else "AI-модель: заглушка",
                            "#16B877" if config.CRACK_MODEL_PATH.exists() else "#FFC83D"))
-    rows.append(style.pill("3D-модель: є" if config.MAKET_MODEL_PATH.exists()
-                           else "3D: тестова будівля",
-                           "#16B877" if config.MAKET_MODEL_PATH.exists() else "#FFC83D"))
     style.html("<div>" + "".join(rows) + "</div>")
     style.html('<div class="rb-footer">ReBuildDrone · локальна версія, працює без інтернету</div>')
 
@@ -81,7 +78,7 @@ SECTIONS = {
     "camera": ("Зйомка", ":material/photo_camera:"),
     "ai": ("AI-аналіз", ":material/auto_awesome:"),
     "report": ("Звіт", ":material/description:"),
-    "twin": ("3D-двійник", ":material/view_in_ar:"),
+    "facade": ("Схема фасаду", ":material/grid_view:"),
 }
 section = st.segmented_control(
     "Розділ", list(SECTIONS), key="section", default="drone", required=True,
@@ -98,4 +95,4 @@ elif section == "ai":
 elif section == "report":
     report_tab.render()
 else:
-    twin_tab.render()
+    facade_tab.render()

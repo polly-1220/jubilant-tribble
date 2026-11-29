@@ -5,7 +5,7 @@ PDF-звіт українською (бібліотека ReportLab, шрифт 
   1. Назва обстеження, дата, примітки
   2. ЗАСТЕРЕЖЕННЯ: звіт не є висновком про технічний стан будівлі
   3. Підсумок (скільки знімків, знахідок, рішень людини)
-  4. Знімок 3D-моделі (або схема секторів, якщо 3D-знімка ще немає)
+  4. Схема фасаду з секторами
   5. Таблиця за секторами A1–C3
   6. Картки ПІДТВЕРДЖЕНИХ знахідок
   7. Знахідки, які ще не перевірені
@@ -18,7 +18,6 @@ from datetime import datetime
 from xml.sax.saxutils import escape
 
 import cv2
-import numpy as np
 from reportlab.lib import colors
 from reportlab.lib.enums import TA_CENTER
 from reportlab.lib.pagesizes import A4
@@ -162,16 +161,9 @@ def build_report(survey_id=None):
             "⚠ Частину або всі знімки проаналізовано <b>заглушкою</b> (простий алгоритм пошуку "
             "темних ліній, не штучний інтелект). Її «впевненість» умовна.", st["warn"]))
 
-    # 4. Знімок 3D-моделі або схема секторів
-    story.append(Paragraph("Модель макета", st["h2"]))
-    if config.SNAPSHOT_3D.exists():
-        img = cv2.cvtColor(cv2.imread(str(config.SNAPSHOT_3D)), cv2.COLOR_BGR2RGB)
-        story.append(_img_flowable(_crop_to_content(img), 15 * cm, 10 * cm))
-        story.append(Paragraph("Знімок 3D-двійника макета. Колір сектора — за кількістю "
-                               "підтверджених тріщин.", st["small"]))
-    else:
-        story.append(_sector_scheme(sectors, st))
-        story.append(Paragraph("Схема секторів (знімка 3D-моделі ще немає).", st["small"]))
+    # 4. Схема фасаду з секторами (A — верхній ряд, C — нижній)
+    story.append(Paragraph("Схема фасаду", st["h2"]))
+    story.append(_sector_scheme(sectors, st))
     story.append(Paragraph("Колір: зелений — 0 підтверджених тріщин, жовтий — 1–2, "
                            "червоний — 3 і більше.", st["small"]))
 
@@ -259,18 +251,6 @@ def build_report(survey_id=None):
     timing_log.log("PDF-звіт", ms, path.name,
                    f"знімків: {len(items)}; знахідок: {len(all_f)}")
     return path, ms
-
-
-def _crop_to_content(rgb, pad=30):
-    """Обрізає однотонне тло навколо моделі на 3D-знімку."""
-    bg = rgb[0, 0].astype(int)
-    diff = np.abs(rgb.astype(int) - bg).sum(axis=2) > 30
-    ys, xs = np.nonzero(diff)
-    if len(xs) == 0:
-        return rgb
-    h, w = rgb.shape[:2]
-    return rgb[max(ys.min() - pad, 0):min(ys.max() + pad, h),
-               max(xs.min() - pad, 0):min(xs.max() + pad, w)]
 
 
 def _sector_scheme(sectors, st):

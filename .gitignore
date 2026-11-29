@@ -13,11 +13,7 @@ data/masks/*
 data/import/*
 data/*.db
 data/*.db-*
-data/3d_snapshot.png
 reports/*
 logs/*
 # ...але порожні папки зберігаємо (файли .gitkeep)
 !**/.gitkeep
-
-# Копія 3D-моделі, яку застосунок робить сам
-static/maket.glb

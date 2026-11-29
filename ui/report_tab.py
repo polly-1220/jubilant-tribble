@@ -50,9 +50,6 @@ def render():
     if pending:
         st.warning(f"Ще не перевірено знахідок: {pending}. Їх можна перевірити в розділі "
                    "«AI-аналіз» — у звіті вони будуть в окремому списку.")
-    if not config.SNAPSHOT_3D.exists():
-        st.caption("Знімка 3D-моделі ще немає — у звіті буде схема секторів 3×3 "
-                   "(знімок можна зробити в розділі «3D-двійник»).")
 
     # ---------- Створення PDF ----------
     if st.button("Сформувати PDF-звіт", icon=":material/picture_as_pdf:", type="primary"):
