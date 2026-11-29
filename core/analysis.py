@@ -111,9 +111,17 @@ def crop_finding(cap_id, finding, pad=40):
         img = cv2.imread(str(config.RAW_DIR / meta["file"]))
     x, y, w, h = finding["bbox"]
     H, W = img.shape[:2]
-    x1, y1 = max(x - pad, 0), max(y - pad, 0)
-    x2, y2 = min(x + w + pad, W), min(y + h + pad, H)
-    return cv2.cvtColor(img[y1:y2, x1:x2], cv2.COLOR_BGR2RGB)
+    # Робимо фрагмент приблизно 4:3, щоб усі картки були однакової форми
+    cw, ch = w + 2 * pad, h + 2 * pad
+    if cw < ch * 4 / 3:
+        cw = ch * 4 / 3
+    else:
+        ch = cw * 3 / 4
+    cw, ch = min(int(cw), W), min(int(ch), H)
+    cx, cy = x + w / 2, y + h / 2
+    x1 = int(min(max(cx - cw / 2, 0), W - cw))
+    y1 = int(min(max(cy - ch / 2, 0), H - ch))
+    return cv2.cvtColor(img[y1:y1 + ch, x1:x1 + cw], cv2.COLOR_BGR2RGB)
 
 
 # ---------- Перевірка людиною ----------

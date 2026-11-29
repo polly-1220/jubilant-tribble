@@ -9,41 +9,37 @@ from ui import style
 CONF_NOTE = "впевненість моделі, не оцінка небезпеки"
 
 
-def legend():
-    return "".join(style.status_pill(s) for s in
-                   (analysis.PENDING, analysis.CONFIRMED, analysis.REJECTED))
-
-
 def render():
     st.subheader("AI-аналіз і перевірка людиною")
 
     # ---------- Яка модель працює ----------
     det = detector.get_detector()
     if detector.is_stub():
-        st.warning(f"Файл AI-моделі `models/{config.CRACK_MODEL_PATH.name}` не знайдено. "
-                   f"Працює **{det.name}**. Числа «впевненості» заглушки умовні.")
+        style.html(style.pill("модель: заглушка (не AI)", "#FFC83D"))
+        st.caption(f"Файл `models/{config.CRACK_MODEL_PATH.name}` не знайдено, тому працює простий "
+                   "алгоритм пошуку темних ліній. Його числа «впевненості» умовні.")
     else:
-        st.success(f"Модель: {det.name}")
+        style.html(style.pill(f"модель: {det.name}", "#16B877"))
 
     items = captures.list_captures()
     if not items:
         style.empty("Ще немає знімків. Зроби їх у розділі «Зйомка».")
         return
 
-    # ---------- Запуск аналізу ----------
-    c1, c2 = st.columns(2)
-    conf = c1.slider("Мінімальна впевненість моделі", 0.05, 0.95, 0.25, 0.05, key="conf_thr",
-                     help="Знахідки з меншою впевненістю не показуються. " + CONF_NOTE + ".")
-    skip_bad = c2.toggle("Пропускати кадри «перезняти»", value=True)
-
-    new = [m for m in items if "analysis" not in m and (m["quality"]["ok"] or not skip_bad)]
-    if st.button(f"Аналізувати нові знімки ({len(new)})", icon=":material/auto_awesome:",
-                 type="primary", disabled=not new):
-        bar = st.progress(0.0, text="AI думає…")
-        for i, m in enumerate(new, start=1):
-            analysis.analyze(m["id"], conf_thr=conf)
-            bar.progress(i / len(new), text=f"Аналіз {i} з {len(new)}")
-        st.rerun()
+    # ---------- Параметри і запуск аналізу ----------
+    with st.container(border=True):
+        c1, c2 = st.columns([3, 2], vertical_alignment="center")
+        conf = c1.slider("Мінімальна впевненість моделі", 0.05, 0.95, 0.25, 0.05, key="conf_thr",
+                         help="Знахідки з меншою впевненістю не показуються. " + CONF_NOTE + ".")
+        skip_bad = c2.toggle("Пропускати кадри «перезняти»", value=True)
+        new = [m for m in items if "analysis" not in m and (m["quality"]["ok"] or not skip_bad)]
+        if st.button(f"Аналізувати нові знімки · {len(new)}", icon=":material/auto_awesome:",
+                     type="primary", disabled=not new):
+            bar = st.progress(0.0, text="Аналіз…")
+            for i, m in enumerate(new, start=1):
+                analysis.analyze(m["id"], conf_thr=conf)
+                bar.progress(i / len(new), text=f"Аналіз {i} з {len(new)}")
+            st.rerun()
 
     # ---------- Загальна статистика ----------
     analyzed = [m for m in items if "analysis" in m]
@@ -51,17 +47,24 @@ def render():
     for m in analyzed:
         for k, v in analysis.counts(m).items():
             total[k] += v
-    s = st.columns(4)
-    s[0].metric("Проаналізовано", f"{len(analyzed)} / {len(items)}")
-    s[1].metric("Чекають перевірки", total[analysis.PENDING])
-    s[2].metric("Підтверджено", total[analysis.CONFIRMED])
-    s[3].metric("Відхилено", total[analysis.REJECTED])
+    colors = style.STATUS_COLORS
+    style.stats_row([
+        ("Проаналізовано", f"{len(analyzed)}<small> / {len(items)}</small>", style.BLUE),
+        ("Чекають перевірки", total[analysis.PENDING], colors[analysis.PENDING]),
+        ("Підтверджено", total[analysis.CONFIRMED], colors[analysis.CONFIRMED]),
+        ("Відхилено", total[analysis.REJECTED], colors[analysis.REJECTED]),
+    ])
+    found = sum(total.values())
+    if found:
+        checked = found - total[analysis.PENDING]
+        st.progress(checked / found, text=f"Перевірено людиною: {checked} з {found} знахідок")
 
     if not analyzed:
         return
 
     # ---------- Вибір знімка для перевірки ----------
     st.divider()
+    st.markdown("#### Перевірка знахідок")
 
     # Підпис у списку не повинен змінюватися після «Підтвердити»/«Відхилити»,
     # інакше Streamlit вважає список новим і перескакує на перший знімок.
@@ -71,26 +74,30 @@ def render():
 
     ids = [m["id"] for m in analyzed]
     by_id = {m["id"]: m for m in analyzed}
-    cap_id = st.selectbox("Знімок для перевірки", ids, key="review_cap",
+    cap_id = st.selectbox("Знімок", ids, key="review_cap",
                           format_func=lambda i: label(by_id[i]))
-    c = analysis.counts(by_id[cap_id])
-    style.html("На цьому знімку: " + "".join(style.status_pill(k, v) for k, v in c.items()))
     review_capture(cap_id, conf)
 
 
 def review_capture(cap_id, conf):
     meta = captures.load(cap_id)
     a = meta["analysis"]
-    left, right = st.columns([3, 2])
+    left, right = st.columns([3, 2], gap="medium")
     with left:
         st.image(str(config.ANNOTATED_DIR / f"{cap_id}.jpg"), width="stretch")
-        style.html(legend())
     with right:
-        st.write(f"**Сектор:** {meta['sector']['name'] or 'не визначено'}")
-        if not meta["quality"]["ok"]:
-            st.warning("Кадр позначено «перезняти»: " + ", ".join(meta["quality"]["reasons"]))
-        st.write(f"**Модель:** {a['model']}")
-        st.write(f"**Час аналізу:** {a['ms']:.0f} мс · поріг впевненості {a['conf_threshold']}")
+        c = analysis.counts(meta)
+        q = meta["quality"]
+        quality = ("добра" if q["ok"]
+                   else "перезняти: " + ", ".join(q["reasons"]))
+        style.kv([
+            ("Сектор", meta["sector"]["name"] or "не визначено"),
+            ("Знахідки", "".join(style.status_pill(k, v) for k, v in c.items())),
+            ("Якість кадру", quality),
+            ("Модель", a["model"]),
+            ("Час аналізу", f"{a['ms']:.0f} мс"),
+            ("Поріг", f"{a['conf_threshold']}"),
+        ])
         if st.button("Проаналізувати знову", icon=":material/refresh:",
                      help="Увага: попередні рішення щодо знахідок цього знімка буде скинуто."):
             analysis.analyze(cap_id, conf_thr=conf)
@@ -100,33 +107,34 @@ def review_capture(cap_id, conf):
         style.empty("<b>На цьому знімку тріщин не знайдено.</b>")
         return
 
-    st.caption(f"Число біля кожної знахідки — {CONF_NOTE}.")
+    st.write("")
     for f in a["findings"]:
         finding_card(cap_id, f)
 
 
 def finding_card(cap_id, f):
     with st.container(border=True):
-        c1, c2 = st.columns([1, 2])
+        c1, c2 = st.columns([2, 3], gap="medium")
         with c1:
             st.image(analysis.crop_finding(cap_id, f), width="stretch")
         with c2:
-            style.html(f"<b>Знахідка №{f['n']}</b> &nbsp;" + style.status_pill(f["status"]))
-            st.write(f"Впевненість: **{f['confidence']:.2f}**")
-            st.caption(CONF_NOTE)
-            st.caption(f"Довжина ≈ {f['length_px']:.0f} px · площа маски {f['area_px']} px")
+            style.html(f'<div class="rb-card-title">Знахідка №{f["n"]}'
+                       f'{style.status_pill(f["status"])}</div>')
+            style.meter(f["confidence"], "Впевненість моделі, не оцінка небезпеки.")
+            style.html(f'<div class="rb-note" style="margin-top:4px">Довжина ≈ {f["length_px"]:.0f} px'
+                       f' · площа маски {f["area_px"]} px</div>')
 
             b1, b2, b3 = st.columns(3)
             if b1.button("Підтвердити", icon=":material/check:", key=f"ok_{cap_id}_{f['n']}",
-                         disabled=f["status"] == analysis.CONFIRMED):
+                         disabled=f["status"] == analysis.CONFIRMED, width="stretch"):
                 analysis.set_review(cap_id, f["n"], status=analysis.CONFIRMED)
                 st.rerun()
             if b2.button("Відхилити", icon=":material/close:", key=f"no_{cap_id}_{f['n']}",
-                         disabled=f["status"] == analysis.REJECTED):
+                         disabled=f["status"] == analysis.REJECTED, width="stretch"):
                 analysis.set_review(cap_id, f["n"], status=analysis.REJECTED)
                 st.rerun()
             if b3.button("Скинути", icon=":material/undo:", key=f"reset_{cap_id}_{f['n']}",
-                         disabled=f["status"] == analysis.PENDING):
+                         disabled=f["status"] == analysis.PENDING, width="stretch"):
                 analysis.set_review(cap_id, f["n"], status=analysis.PENDING)
                 st.rerun()
 

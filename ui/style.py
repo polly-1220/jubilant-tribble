@@ -111,6 +111,34 @@ CSS = f"""
 }}
 
 .rb-footer {{ font-size: .78rem; color: {MUTED}; margin-top: 8px; }}
+
+/* ---------- Картки-лічильники (AI-аналіз) ---------- */
+.rb-stats {{ display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 4px 0 8px; }}
+@media (max-width: 760px) {{ .rb-stats {{ grid-template-columns: repeat(2, minmax(0, 1fr)); }} }}
+.rb-stat {{
+  background: #FFFFFF; border: 1px solid {LINE}; border-top: 4px solid var(--c);
+  border-radius: 10px; padding: 10px 14px 12px;
+}}
+.rb-stat .lbl {{ font-size: .78rem; font-weight: 600; color: {MUTED}; text-transform: uppercase; letter-spacing: .05em; }}
+.rb-stat .val {{ font-size: 1.9rem; font-weight: 800; color: {INK}; line-height: 1.2; font-variant-numeric: tabular-nums; }}
+.rb-stat .val small {{ font-size: 1rem; font-weight: 600; color: {MUTED}; }}
+
+/* ---------- Таблиця «назва — значення» ---------- */
+.rb-kv {{
+  display: grid; grid-template-columns: auto 1fr; gap: 6px 14px;
+  background: #FFFFFF; border: 1px solid {LINE}; border-radius: 10px; padding: 12px 16px;
+  font-size: .9rem; margin-bottom: 10px;
+}}
+.rb-kv dt {{ color: {MUTED}; font-weight: 600; }}
+.rb-kv dd {{ margin: 0; color: {INK}; }}
+
+/* ---------- Смужка впевненості ---------- */
+.rb-meter {{ display: flex; align-items: center; gap: 10px; margin: 6px 0 2px; }}
+.rb-meter .bar {{ flex: 1; height: 8px; background: #E4EBF4; border-radius: 4px; overflow: hidden; }}
+.rb-meter .bar i {{ display: block; height: 100%; background: {BLUE}; border-radius: 4px; }}
+.rb-meter b {{ font-variant-numeric: tabular-nums; min-width: 2.6em; text-align: right; }}
+.rb-note {{ font-size: .78rem; color: {MUTED}; }}
+.rb-card-title {{ display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 1.05rem; color: {INK}; }}
 </style>
 """
 
@@ -151,3 +179,22 @@ def html(s):
 
 def empty(text):
     html(f'<div class="rb-empty">{text}</div>')
+
+
+def stats_row(cards):
+    """Ряд карток-лічильників. cards — список (назва, значення, колір)."""
+    html('<div class="rb-stats">' + "".join(
+        f'<div class="rb-stat" style="--c:{color}"><div class="lbl">{label}</div>'
+        f'<div class="val">{value}</div></div>' for label, value, color in cards) + "</div>")
+
+
+def kv(rows):
+    """Акуратна табличка «назва — значення». rows — список пар (назва, значення)."""
+    html('<dl class="rb-kv">' + "".join(f"<dt>{k}</dt><dd>{v}</dd>" for k, v in rows) + "</dl>")
+
+
+def meter(value, note=""):
+    """Смужка від 0 до 1 (наприклад, впевненість моделі) з числом праворуч."""
+    pct = max(0.0, min(1.0, float(value))) * 100
+    html(f'<div class="rb-meter"><div class="bar"><i style="width:{pct:.0f}%"></i></div>'
+         f'<b>{value:.2f}</b></div>' + (f'<div class="rb-note">{note}</div>' if note else ""))
