@@ -12,7 +12,7 @@ from ui import style
 def render():
     reader = get_reader()
 
-    st.subheader("Дрон: нахил і стабільність")
+    st.subheader("Дрон «Чайка»: нахил і стабільність")
     st.caption("Перед підключенням натисни «Disconnect» у Betaflight Configurator у Chrome "
                "(або закрий його вкладку), інакше порт буде зайнятий.")
 
