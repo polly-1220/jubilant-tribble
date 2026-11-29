@@ -157,6 +157,32 @@ CSS = f"""
 }}
 @media (prefers-reduced-motion: reduce) {{ .rb-mascot svg {{ animation: none; }} .rb-drop, .rb-splat {{ display: none; }} }}
 @media (max-width: 900px) {{ .rb-mascot {{ width: 92px; right: 12px; }} .rb-hero p {{ padding-right: 90px; }} }}
+
+/* Наведи мишку на чайку — вона підстрибне і щось скаже */
+.rb-mascot {{ cursor: pointer; transition: transform .2s; }}
+.rb-mascot:hover {{ transform: translateY(-6px); }}
+.rb-say {{
+  position: absolute; right: 150px; bottom: 74px; max-width: 230px; z-index: 2;
+  background: #FFFFFF; color: {INK}; font-size: .82rem; font-weight: 700; line-height: 1.3;
+  padding: 8px 12px; border-radius: 12px; box-shadow: 0 6px 16px rgba(0,0,0,.25);
+  opacity: 0; transform: translateY(6px) scale(.95); transform-origin: 100% 100%;
+  transition: opacity .18s, transform .18s; pointer-events: none;
+}}
+.rb-say::after {{ content: ""; position: absolute; right: -7px; bottom: 12px; border: 8px solid transparent;
+  border-left-color: #FFFFFF; border-right: 0; }}
+.rb-mascot:hover ~ .rb-say {{ opacity: 1; transform: none; }}
+@media (max-width: 900px) {{ .rb-say {{ right: 108px; bottom: 56px; max-width: 170px; }} }}
+
+/* Чайка, яка іноді пролітає через увесь банер */
+.rb-flyby {{ position: absolute; top: 22px; left: -80px; width: 56px; color: #FFFFFF; opacity: .85;
+  pointer-events: none; animation: rb-flyby 17s linear infinite; animation-delay: 3s; }}
+.rb-flyby svg {{ display: block; animation: rb-flap .5s ease-in-out infinite; transform-origin: 50% 60%; }}
+@keyframes rb-flyby {{
+  0% {{ left: -80px; top: 30px; }}
+  30% {{ left: calc(100% + 80px); top: 4px; }}
+  100% {{ left: calc(100% + 80px); top: 4px; }}
+}}
+@media (prefers-reduced-motion: reduce) {{ .rb-flyby {{ display: none; }} .rb-mascot:hover {{ transform: none; }} }}
 .rb-empty .rb-pet {{ display: block; margin: 0 auto 4px; width: 62px; }}
 .rb-empty .rb-pet svg, .rb-footer .rb-pet svg {{ display: block; width: 100%; height: auto; }}
 .rb-footer .rb-pet {{ width: 40px; flex: none; }}
@@ -255,13 +281,36 @@ def mascot_in_svg(x, y, width):
                              f'height="{height:.1f}" viewBox="0 0 130 120"', 1)
 
 
+# Що каже чайка, якщо навести на неї мишку (одна фраза на сесію)
+GULL_PHRASES = [
+    "Ка-ка! Я тут головна по тріщинах.",
+    "Не дивись на мене, дивись на фасад.",
+    "Я теж дрон. Просто органічний.",
+    "Тріщину бачу, хліба не бачу. Непорядок.",
+    "Тримай дрон рівно, я ж тримаю.",
+    "Звіт буде. Хліб принесеш?",
+    "Ця крапля внизу — не тріщина. Не підтверджуй.",
+    "Я б перевірила сектор B2. Просто відчуття.",
+]
+
+
+def gull_says():
+    """Одна жартівлива фраза чайки на всю сесію (не міняється від кліків)."""
+    import random
+    if "gull_phrase" not in st.session_state:
+        st.session_state["gull_phrase"] = random.choice(GULL_PHRASES)
+    return st.session_state["gull_phrase"]
+
+
 def hero(title_plain, title_color, subtitle, tag_text):
     """Банер угорі сторінки."""
     st.markdown(
         f"""<div class="rb-hero">
         <div class="rb-flock"><span class="rb-gull g1">{gull()}</span>
         <span class="rb-gull g2">{gull()}</span><span class="rb-gull g3">{gull()}</span></div>
+        <span class="rb-flyby">{gull()}</span>
         <div class="rb-mascot">{_mascot()}<i class="rb-drop"></i><i class="rb-splat"></i></div>
+        <div class="rb-say">{gull_says()}</div>
         <span class="rb-tag">{tag_text}</span>
         <h1>{title_plain}<span>{title_color}</span></h1>
         <p>{subtitle}</p></div>""",

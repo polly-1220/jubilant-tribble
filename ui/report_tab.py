@@ -57,6 +57,7 @@ def render():
             path, ms = report.build_report(survey_id)
         st.session_state["last_report"] = str(path)
         st.success(f"Готово за {ms:.0f} мс: {path.name}")
+        st.toast("Чайка віднесла звіт у папку reports/", icon=":material/flight:")
 
     last = st.session_state.get("last_report")
     if last:

@@ -35,10 +35,10 @@ def render():
         new = [m for m in items if "analysis" not in m and (m["quality"]["ok"] or not skip_bad)]
         if st.button(f"Аналізувати нові знімки · {len(new)}", icon=":material/auto_awesome:",
                      type="primary", disabled=not new):
-            bar = st.progress(0.0, text="Аналіз…")
+            bar = st.progress(0.0, text="Чайка придивляється…")
             for i, m in enumerate(new, start=1):
                 analysis.analyze(m["id"], conf_thr=conf)
-                bar.progress(i / len(new), text=f"Аналіз {i} з {len(new)}")
+                bar.progress(i / len(new), text=f"Чайка придивляється до знімка {i} з {len(new)}…")
             st.rerun()
 
     # ---------- Загальна статистика ----------
@@ -58,6 +58,14 @@ def render():
     if found:
         checked = found - total[analysis.PENDING]
         st.progress(checked / found, text=f"Перевірено людиною: {checked} з {found} знахідок")
+        if checked == found:
+            st.success("Усі знахідки перевірено. Чайка задоволена і пішла по хліб.")
+            # Кульки — один раз за сесію, коли все перевірено
+            if not st.session_state.get("all_checked_party"):
+                st.session_state["all_checked_party"] = True
+                st.balloons()
+        else:
+            st.session_state["all_checked_party"] = False
 
     if not analyzed:
         return
