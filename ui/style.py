@@ -115,7 +115,7 @@ CSS = f"""
 /* ---------- Чайки (бо дрон називається «Чайка») ---------- */
 .rb-gull {{ display: inline-block; vertical-align: middle; flex: none; }}
 .rb-gull path {{ fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }}
-.rb-hero .rb-flock {{ position: absolute; right: 28px; top: 18px; width: 260px; height: 120px; color: #D6E5FB; pointer-events: none; }}
+.rb-hero .rb-flock {{ position: absolute; right: 170px; top: 14px; width: 260px; height: 120px; color: #D6E5FB; pointer-events: none; }}
 .rb-flock .rb-gull {{ position: absolute; animation: rb-glide 9s ease-in-out infinite; }}
 .rb-flock .rb-gull svg {{ animation: rb-flap 1.4s ease-in-out infinite; transform-origin: 50% 60%; }}
 .rb-flock .g1 {{ left: 10px; top: 46px; width: 70px; }}
@@ -127,6 +127,12 @@ CSS = f"""
 @keyframes rb-flap {{ 0%, 100% {{ transform: scaleY(1); }} 50% {{ transform: scaleY(.55); }} }}
 @media (prefers-reduced-motion: reduce) {{ .rb-flock .rb-gull, .rb-flock .rb-gull svg {{ animation: none; }} }}
 @media (max-width: 700px) {{ .rb-hero .rb-flock {{ display: none; }} }}
+.rb-mascot {{ position: absolute; right: 26px; bottom: -6px; width: 128px; pointer-events: auto; }}
+.rb-mascot svg {{ display: block; width: 100%; height: auto; transform-origin: 50% 90%;
+  animation: rb-peck 6s ease-in-out infinite; filter: drop-shadow(0 4px 6px rgba(0,0,0,.25)); }}
+@keyframes rb-peck {{ 0%, 80%, 100% {{ transform: rotate(0); }} 86% {{ transform: rotate(-7deg); }} 92% {{ transform: rotate(2deg); }} }}
+@media (prefers-reduced-motion: reduce) {{ .rb-mascot svg {{ animation: none; }} }}
+@media (max-width: 900px) {{ .rb-mascot {{ width: 92px; right: 12px; }} .rb-hero p {{ padding-right: 90px; }} }}
 .rb-empty .rb-gull {{ display: block; margin: 0 auto 6px; width: 34px; color: #9DB0C8; }}
 
 /* ---------- Картки-лічильники (AI-аналіз) ---------- */
@@ -171,12 +177,52 @@ def gull(width="100%"):
             '<path d="M2 11 Q 13 -1 24 14 Q 35 -1 46 11"/></svg>')
 
 
+# Чайка-талісман: стоїть боком, дивиться ліворуч.
+# Біле тіло, сіре крило з чорним кінчиком, жовтий дзьоб з червоною плямкою, помаранчеві лапи.
+MASCOT_SVG = """
+<svg viewBox="0 0 130 120" xmlns="http://www.w3.org/2000/svg" role="img">
+  <title>Чайка — талісман ReBuildDrone</title>
+  <!-- лапи -->
+  <g stroke="#E8913A" stroke-width="3.2" stroke-linecap="round" fill="none">
+    <path d="M62 86 L60 106 M60 106 L52 108 M60 106 L64 109"/>
+    <path d="M72 86 L74 106 M74 106 L66 108 M74 106 L80 109"/>
+  </g>
+  <!-- хвіст -->
+  <path d="M100 66 L124 62 L118 72 L104 76 Z" fill="#2B3440"/>
+  <!-- тіло з головою -->
+  <path d="M30 40 C30 28 40 21 50 22 C61 23 66 32 64 42 C63 47 65 50 72 51
+           C88 52 104 58 112 66 C104 80 86 90 66 88 C46 86 36 74 38 62
+           C39 55 33 50 31 46 Z"
+        fill="#FFFFFF" stroke="#0F2A4A" stroke-width="2.4" stroke-linejoin="round"/>
+  <!-- крило -->
+  <path d="M60 60 C76 52 98 56 114 66 L124 70 L110 74 C94 80 72 80 60 70 Z"
+        fill="#AFBCCB" stroke="#0F2A4A" stroke-width="2.2" stroke-linejoin="round"/>
+  <path d="M108 64 L124 70 L110 74 Z" fill="#2B3440"/>
+  <circle cx="114" cy="69.5" r="1.4" fill="#FFFFFF"/>
+  <path d="M70 64 C80 61 92 62 102 66" stroke="#8B9AAD" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+  <!-- дзьоб -->
+  <path d="M32 37 L12 42 L31 45 Z" fill="#F5B82E" stroke="#0F2A4A" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M31 41.5 L13 42" stroke="#C88A12" stroke-width="1.2"/>
+  <circle cx="19" cy="43.4" r="1.8" fill="#E3473C"/>
+  <!-- око -->
+  <circle cx="42" cy="33" r="3" fill="#0F2A4A"/>
+  <circle cx="43" cy="32" r="1" fill="#FFFFFF"/>
+</svg>"""
+
+
+def _mascot():
+    """Чайка без коментарів і переносів рядків (щоб Streamlit не зламав HTML)."""
+    import re
+    return re.sub(r"<!--.*?-->", "", MASCOT_SVG).replace("\n", " ")
+
+
 def hero(title_plain, title_color, subtitle, tag_text):
     """Банер угорі сторінки."""
     st.markdown(
         f"""<div class="rb-hero">
         <div class="rb-flock"><span class="rb-gull g1">{gull()}</span>
         <span class="rb-gull g2">{gull()}</span><span class="rb-gull g3">{gull()}</span></div>
+        <div class="rb-mascot">{_mascot()}</div>
         <span class="rb-tag">{tag_text}</span>
         <h1>{title_plain}<span>{title_color}</span></h1>
         <p>{subtitle}</p></div>""",
