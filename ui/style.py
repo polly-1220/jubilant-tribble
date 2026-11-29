@@ -1,5 +1,5 @@
 """
-Дизайн застосунку: яскраві пастельні кольори, «стікери», картки з тінню,
+Дизайн застосунку: сині й блакитні кольори (як дрон), «стікери», картки з тінню,
 кольорові позначки статусів і трохи жартівливих підписів.
 
 Кольори і шрифти — у .streamlit/config.toml, а тут — додаткові стилі (CSS)
@@ -10,29 +10,29 @@ import random
 
 import streamlit as st
 
-INK = "#2A2342"      # колір обводки і тіней
-VIOLET = "#7C5CFF"
-PINK = "#FF5FA2"
+INK = "#0F2A4A"      # колір обводки і тіней
+BLUE = "#1E6BFF"
+CYAN = "#00B8D9"
 MINT = "#2EE6A6"
-SUN = "#FFD447"
+SUN = "#9BE7FF"
 SKY = "#7CD3FF"
 
 # Кольори статусів (однакові по всьому застосунку)
-STATUS_COLORS = {"очікує": "#FFC83D", "підтверджено": "#FF4D6D", "відхилено": "#B9B4C7"}
+STATUS_COLORS = {"очікує": "#FFC83D", "підтверджено": "#FF4D6D", "відхилено": "#B4BFCC"}
 
 CSS = f"""
 <style>
 /* ---------- Фон: м'які кольорові плями ---------- */
 .stApp {{
   background:
-    radial-gradient(circle at 8% 0%, #FFE1F0 0, transparent 32%),
+    radial-gradient(circle at 8% 0%, #DCEBFF 0, transparent 32%),
     radial-gradient(circle at 98% 6%, #D9F4FF 0, transparent 30%),
-    radial-gradient(circle at 85% 95%, #EAE2FF 0, transparent 35%),
-    radial-gradient(circle at 0% 90%, #FFF3C9 0, transparent 30%),
-    #FFFBF4;
+    radial-gradient(circle at 85% 95%, #E0E8FF 0, transparent 35%),
+    radial-gradient(circle at 0% 90%, #D6F6FF 0, transparent 30%),
+    #F5F9FF;
 }}
 [data-testid="stSidebar"] {{
-  background: linear-gradient(180deg, #F1EAFF 0%, #FFEFF7 100%);
+  background: linear-gradient(180deg, #E6F0FF 0%, #EAF7FF 100%);
   border-right: 2px solid {INK};
 }}
 [data-testid="stHeader"] {{ background: transparent; }}
@@ -79,7 +79,7 @@ CSS = f"""
   border: 2px solid {INK};
   border-radius: 26px;
   box-shadow: 6px 6px 0 {INK};
-  background: linear-gradient(120deg, #E9E1FF 0%, #FFE3F1 48%, #FFF1C7 100%);
+  background: linear-gradient(120deg, #D6E6FF 0%, #E3F4FF 48%, #D4F7FF 100%);
   overflow: hidden;
 }}
 .rb-hero h1 {{
@@ -93,10 +93,10 @@ CSS = f"""
   color: {INK};
 }}
 .rb-hero h1 span {{
-  background: linear-gradient(90deg, {VIOLET}, {PINK} 60%, #FF9F43);
+  background: linear-gradient(90deg, {BLUE}, {CYAN} 60%, #5CE1E6);
   -webkit-background-clip: text; background-clip: text; color: transparent;
 }}
-.rb-hero p {{ margin: 8px 0 0; font-size: 1.02rem; color: #4A4266; }}
+.rb-hero p {{ margin: 8px 0 0; font-size: 1.02rem; color: #3A5070; }}
 .rb-hero .rb-sticker {{ position: absolute; top: 18px; right: 22px; }}
 @media (max-width: 1000px) {{
   .rb-hero .rb-sticker {{ position: static; margin-bottom: 10px; }}
@@ -149,13 +149,13 @@ CSS = f"""
 /* ---------- Порожній стан ---------- */
 .rb-empty {{
   border: 2px dashed {INK}; border-radius: 20px; padding: 18px;
-  text-align: center; color: #4A4266; background: rgba(255,255,255,.6);
+  text-align: center; color: #3A5070; background: rgba(255,255,255,.6);
 }}
 
 /* ---------- Підпис-жарт ---------- */
-.rb-meme {{ font-size: .88rem; color: #6A6286; font-style: italic; margin: -4px 0 10px; }}
+.rb-meme {{ font-size: .88rem; color: #5E7391; font-style: italic; margin: -4px 0 10px; }}
 
-.rb-footer {{ font-size: .8rem; color: #6A6286; margin-top: 8px; }}
+.rb-footer {{ font-size: .8rem; color: #5E7391; margin-top: 8px; }}
 </style>
 """
 
@@ -169,7 +169,7 @@ def hero(title_plain, title_color, subtitle, sticker_text):
     """Великий банер угорі сторінки."""
     st.markdown(
         f"""<div class="rb-hero">
-        <div class="rb-blob" style="width:90px;height:90px;right:-24px;bottom:-30px;background:{MINT}"></div>
+        <div class="rb-blob" style="width:90px;height:90px;right:-24px;bottom:-30px;background:#5CE1E6"></div>
         <div class="rb-blob" style="width:46px;height:46px;right:80px;bottom:-14px;background:{SKY}"></div>
         <span class="rb-sticker" style="background:{SUN}">{sticker_text}</span>
         <h1>{title_plain}<span>{title_color}</span></h1>

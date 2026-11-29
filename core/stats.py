@@ -12,7 +12,7 @@ from core import captures, config
 PENDING, CONFIRMED, REJECTED = "очікує", "підтверджено", "відхилено"
 
 # Кольори у форматі #RRGGBB (для PDF і 3D)
-GREEN, YELLOW, RED, GREY = "#34D399", "#FFC83D", "#FF4D6D", "#B9B4C7"
+GREEN, YELLOW, RED, GREY = "#34D399", "#FFC83D", "#FF4D6D", "#B4BFCC"
 
 
 def sector_color(confirmed):

@@ -21,7 +21,7 @@
   @font-face { font-family: Manrope; src: url('/app/static/fonts/manrope-cyrillic.woff2') format('woff2'); font-weight: 200 800; unicode-range: U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
   @font-face { font-family: Unbounded; src: url('/app/static/fonts/unbounded-latin.woff2') format('woff2'); font-weight: 200 900; unicode-range: U+0000-00FF, U+2000-206F; }
   @font-face { font-family: Unbounded; src: url('/app/static/fonts/unbounded-cyrillic.woff2') format('woff2'); font-weight: 200 900; unicode-range: U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
-  :root { --ink: #2A2342; }
+  :root { --ink: #0F2A4A; }
   html, body { margin: 0; padding: 0; font-family: Manrope, -apple-system, sans-serif; background: transparent; color: var(--ink); }
   #wrap { position: relative; width: calc(100% - 8px); height: 536px; border-radius: 24px; overflow: hidden;
           border: 2px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); }
@@ -32,11 +32,11 @@
            box-shadow: 2px 2px 0 var(--ink); transition: transform .08s, box-shadow .08s; }
   button:hover { transform: translate(-1px,-1px); box-shadow: 3px 3px 0 var(--ink); }
   button:active { transform: translate(2px,2px); box-shadow: 0 0 0 var(--ink); }
-  button.primary { background: #7C5CFF; color: #fff; }
+  button.primary { background: #1E6BFF; color: #fff; }
   #legend { position: absolute; left: 12px; bottom: 12px; background: #fff; padding: 8px 12px; border-radius: 14px;
             border: 2px solid var(--ink); box-shadow: 2px 2px 0 var(--ink); font-size: 12px; line-height: 1.7; }
   .sw { display: inline-block; width: 11px; height: 11px; border-radius: 50%; vertical-align: -1px; margin-right: 6px; border: 1.5px solid var(--ink); }
-  #mode { position: absolute; left: 12px; top: 58px; background: #FFD447; padding: 6px 12px; border-radius: 999px; font-size: 13px;
+  #mode { position: absolute; left: 12px; top: 58px; background: #9BE7FF; padding: 6px 12px; border-radius: 999px; font-size: 13px;
           border: 2px solid var(--ink); box-shadow: 2px 2px 0 var(--ink); max-width: calc(100% - 50px); transform: rotate(-1deg); }
   #tip { position: absolute; pointer-events: none; background: #fff; color: var(--ink); font-size: 12px; padding: 7px 10px; border-radius: 12px;
          border: 2px solid var(--ink); box-shadow: 2px 2px 0 var(--ink); display: none; white-space: nowrap; }
@@ -87,7 +87,7 @@ renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 wrap.prepend(renderer.domElement);
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color('#F6F0FF');
+scene.background = new THREE.Color('#EEF5FF');
 const camera = new THREE.PerspectiveCamera(45, 1, 0.01, 1000);
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true;
@@ -95,7 +95,7 @@ controls.enableDamping = true;
 // Світло: м'яке «небо» + сонце з тінями
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-scene.add(new THREE.HemisphereLight(0xffffff, 0xb9b0cc, 1.5));
+scene.add(new THREE.HemisphereLight(0xffffff, 0xb0c0d6, 1.5));
 const sun = new THREE.DirectionalLight(0xfff6ea, 2.2);
 sun.position.set(6, 10, 8);
 sun.castShadow = true;
@@ -105,12 +105,12 @@ sun.shadow.bias = -0.0005;
 scene.add(sun);
 // «Земля», на яку падає тінь, і ледь помітна сітка
 const ground = new THREE.Mesh(new THREE.CircleGeometry(14, 64),
-  new THREE.MeshStandardMaterial({ color: 0xEDE6F8, roughness: 1 }));
+  new THREE.MeshStandardMaterial({ color: 0xE4EDF8, roughness: 1 }));
 ground.rotation.x = -Math.PI / 2;
 ground.position.y = -0.002;
 ground.receiveShadow = true;
 scene.add(ground);
-const grid = new THREE.GridHelper(28, 56, 0xd9cff3, 0xe6dff7);
+const grid = new THREE.GridHelper(28, 56, 0xcbdcf2, 0xdde8f6);
 grid.material.transparent = true;
 grid.material.opacity = 0.55;
 scene.add(grid);
@@ -146,7 +146,7 @@ const M = {
   frame: mat(0xFFFFFF, { roughness: 0.5 }), sill: mat(0xC9C2B8),
   glass: mat(0x6F93BA, { roughness: 0.12, metalness: 0.35 }),
   door: mat(0x5B4636, { roughness: 0.7 }), roof: mat(0x8E8A94), unit: mat(0xB8B4BE),
-  rail: mat(0x3A3550, { roughness: 0.4, metalness: 0.5 }),
+  rail: mat(0x2E3E56, { roughness: 0.4, metalness: 0.5 }),
   railGlass: mat(0xBFD9F2, { transparent: true, opacity: 0.35, roughness: 0.1 }),
 };
 
@@ -234,7 +234,7 @@ function buildTestHouse() {
     zone.name = name;
     zone.userData.sector = name;
     const edge = new THREE.LineSegments(new THREE.EdgesGeometry(zone.geometry),
-      new THREE.LineBasicMaterial({ color: 0x2A2342, transparent: true, opacity: 0.5 }));
+      new THREE.LineBasicMaterial({ color: 0x0F2A4A, transparent: true, opacity: 0.5 }));
     zone.add(edge);
     zone.userData.edge = edge;
     modelRoot.add(zone);
@@ -292,7 +292,7 @@ function makeLabel(text, color) {
   const ctx = cnv.getContext('2d');
   ctx.fillStyle = '#ffffff';
   ctx.beginPath(); ctx.roundRect(4, 4, 248, 88, 18); ctx.fill();
-  ctx.strokeStyle = '#2A2342'; ctx.lineWidth = 6; ctx.stroke();
+  ctx.strokeStyle = '#0F2A4A'; ctx.lineWidth = 6; ctx.stroke();
   ctx.fillStyle = color; ctx.beginPath(); ctx.arc(34, 48, 14, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
   ctx.fillStyle = '#111'; ctx.font = '800 40px Unbounded, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   ctx.fillText(text, 144, 50);
@@ -319,7 +319,7 @@ function updateSectors() {
       const sel = name === selected;
       zone.material.color.set(st.color);
       zone.material.opacity = sel ? 0.55 : (st.confirmed ? 0.4 : 0.2);
-      zone.userData.edge.material.color.set(sel ? 0x2A2342 : st.color);
+      zone.userData.edge.material.color.set(sel ? 0x0F2A4A : st.color);
       zone.userData.edge.material.opacity = sel ? 1 : 0.9;
       const label = makeLabel(`${name} · ${st.confirmed}`, st.color);
       label.position.copy(zone.position).add(new THREE.Vector3(0, 0.38, 0.05));
@@ -439,7 +439,7 @@ renderer.domElement.addEventListener('pointermove', (ev) => {
   if (!name) { tip.style.display = 'none'; return; }
   const st = statsFor(name);
   const d = (c) => `<span class="sw" style="background:${c}"></span>`;
-  tip.innerHTML = `<b>${name}</b> · знімків ${st.images}<br>${d('#FF4D6D')}підтверджено ${st.confirmed} &nbsp; ${d('#FFC83D')}не перевірено ${st.pending} &nbsp; ${d('#B9B4C7')}відхилено ${st.rejected}`;
+  tip.innerHTML = `<b>${name}</b> · знімків ${st.images}<br>${d('#FF4D6D')}підтверджено ${st.confirmed} &nbsp; ${d('#FFC83D')}не перевірено ${st.pending} &nbsp; ${d('#B4BFCC')}відхилено ${st.rejected}`;
   const rect = wrap.getBoundingClientRect();
   tip.style.left = Math.min(ev.clientX - rect.left + 14, rect.width - 260) + 'px';
   tip.style.top = (ev.clientY - rect.top + 14) + 'px';

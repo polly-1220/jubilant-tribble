@@ -89,11 +89,11 @@ def live_panel(threshold):
         st.caption("Кути, °")
         angles = df.rename(columns={"roll": "крен", "pitch": "нахил"})
         st.line_chart(angles, x="час, с", y=["крен", "нахил"], height=250,
-                      color=["#7C5CFF", "#FF5FA2"])
+                      color=["#1E6BFF", "#00B8D9"])
     with g2:
         st.caption("Гіроскоп, °/с (лінії «поріг +» і «поріг −» — межі стабільності)")
         gyro = df.rename(columns={"gx": "X", "gy": "Y", "gz": "Z"})
         gyro["поріг +"] = threshold
         gyro["поріг −"] = -threshold
         st.line_chart(gyro, x="час, с", y=["X", "Y", "Z", "поріг +", "поріг −"], height=250,
-                      color=["#7C5CFF", "#FF5FA2", "#2EC4B6", "#C9C3DA", "#C9C3DA"])
+                      color=["#1E6BFF", "#00B8D9", "#FF8A3D", "#BFCBDA", "#BFCBDA"])

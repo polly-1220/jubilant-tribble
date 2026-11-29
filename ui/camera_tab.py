@@ -118,8 +118,8 @@ def live_camera():
         style.html(style.pill("кадр добрий", GOOD) if q["ok"]
                    else style.pill("перезняти: " + ", ".join(q["reasons"]), BAD))
         sec = sector.find_sector(small)
-        style.html(style.pill(f"сектор {sec['name']} · ArUco", "#7C5CFF") if sec["name"]
-                   else style.pill("мітку не видно", "#C9C3DA"))
+        style.html(style.pill(f"сектор {sec['name']} · ArUco", "#1E6BFF") if sec["name"]
+                   else style.pill("мітку не видно", "#BFCBDA"))
         st.write("")
         if st.button("Зробити знімок", icon=":material/photo_camera:", type="primary",
                      width="stretch"):
@@ -158,7 +158,7 @@ def capture_card(meta):
             pills.append(style.pill(f"крен {d['roll']:+.1f}° · нахил {d['pitch']:+.1f}° · "
                                     f"рискання {d['yaw']:.0f}°", "#7CD3FF"))
         else:
-            pills.append(style.pill("кути дрона: немає", "#C9C3DA"))
+            pills.append(style.pill("кути дрона: немає", "#BFCBDA"))
         style.html("".join(pills))
 
         # Сектор: автоматично з ArUco або вибір вручну
