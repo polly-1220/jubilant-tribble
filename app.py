@@ -62,7 +62,7 @@ with st.sidebar:
                            else "AI-модель: заглушка",
                            "#16B877" if config.CRACK_MODEL_PATH.exists() else "#FFC83D"))
     style.html("<div>" + "".join(rows) + "</div>")
-    style.html(f'<div class="rb-footer"><span class="rb-gull" style="width:26px;color:#5E7391">{style.gull()}</span>'
+    style.html(f'<div class="rb-footer">{style.mascot_html(40)}'
                'ReBuildDrone · локальна версія, працює без інтернету</div>')
 
 # ---------- Банер ----------

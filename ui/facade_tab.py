@@ -12,8 +12,8 @@ from core import analysis, config, db, stats
 from ui import style
 
 # Розміри креслення (в умовних одиницях SVG)
-W, H = 720, 470          # усе полотно
-X0, Y0 = 70, 70          # лівий верхній кут фасаду
+W, H = 720, 500          # усе полотно
+X0, Y0 = 70, 100         # лівий верхній кут фасаду
 FW, FH = 600, 360        # ширина і висота фасаду
 CW, CH = FW / 3, FH / 3  # розмір одного сектора
 
@@ -39,6 +39,9 @@ def facade_svg(by_sector, selected):
     # Дах і парапет
     parts.append(f'<rect x="{X0 - 12}" y="{Y0 - 26}" width="{FW + 24}" height="26" '
                  f'fill="#E4EAF2" stroke="{ink}" stroke-width="1.5"/>')
+    # Чайка-талісман сидить на даху (лапи — на парапеті)
+    gw = 66
+    parts.append(style.mascot_in_svg(X0 + 6, Y0 - 26 - gw * 120 / 130 * 0.91, gw))
     # Цоколь і земля
     parts.append(f'<rect x="{X0 - 6}" y="{Y0 + FH}" width="{FW + 12}" height="16" '
                  f'fill="#C9D3DF" stroke="{ink}" stroke-width="1.5"/>')

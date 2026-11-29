@@ -133,7 +133,9 @@ CSS = f"""
 @keyframes rb-peck {{ 0%, 80%, 100% {{ transform: rotate(0); }} 86% {{ transform: rotate(-7deg); }} 92% {{ transform: rotate(2deg); }} }}
 @media (prefers-reduced-motion: reduce) {{ .rb-mascot svg {{ animation: none; }} }}
 @media (max-width: 900px) {{ .rb-mascot {{ width: 92px; right: 12px; }} .rb-hero p {{ padding-right: 90px; }} }}
-.rb-empty .rb-gull {{ display: block; margin: 0 auto 6px; width: 34px; color: #9DB0C8; }}
+.rb-empty .rb-pet {{ display: block; margin: 0 auto 4px; width: 62px; }}
+.rb-empty .rb-pet svg, .rb-footer .rb-pet svg {{ display: block; width: 100%; height: auto; }}
+.rb-footer .rb-pet {{ width: 40px; flex: none; }}
 
 /* ---------- Картки-лічильники (AI-аналіз) ---------- */
 .rb-stats {{ display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 4px 0 8px; }}
@@ -216,6 +218,19 @@ def _mascot():
     return re.sub(r"<!--.*?-->", "", MASCOT_SVG).replace("\n", " ")
 
 
+def mascot_html(width):
+    """Чайка-талісман для вставки в текст (ширина в пікселях)."""
+    return f'<span class="rb-pet" style="width:{width}px">{_mascot()}</span>'
+
+
+def mascot_in_svg(x, y, width):
+    """Чайка-талісман всередині іншого SVG-малюнка (x, y — лівий верхній кут)."""
+    height = width * 120 / 130
+    return _mascot().replace('<svg viewBox="0 0 130 120"',
+                             f'<svg x="{x:.1f}" y="{y:.1f}" width="{width:.1f}" '
+                             f'height="{height:.1f}" viewBox="0 0 130 120"', 1)
+
+
 def hero(title_plain, title_color, subtitle, tag_text):
     """Банер угорі сторінки."""
     st.markdown(
@@ -249,7 +264,7 @@ def html(s):
 
 
 def empty(text):
-    html(f'<div class="rb-empty"><span class="rb-gull">{gull()}</span>{text}</div>')
+    html(f'<div class="rb-empty">{mascot_html(62)}{text}</div>')
 
 
 def stats_row(cards):
