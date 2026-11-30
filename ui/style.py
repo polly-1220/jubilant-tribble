@@ -300,6 +300,11 @@ def _mascot():
     return re.sub(r"<!--.*?-->", "", MASCOT_SVG).replace("\n", " ")
 
 
+def mascot_svg():
+    """Чайка-талісман як рядок SVG (для JavaScript-схеми фасаду)."""
+    return _mascot()
+
+
 def mascot_html(width):
     """Чайка-талісман для вставки в текст (ширина в пікселях)."""
     return f'<span class="rb-pet" style="width:{width}px">{_mascot()}</span>'

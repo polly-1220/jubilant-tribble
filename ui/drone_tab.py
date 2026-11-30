@@ -6,7 +6,7 @@ import streamlit as st
 
 from core import config
 from core.drone_reader import HISTORY_SEC, get_reader
-from ui import style
+from ui import js, style
 
 
 def render():
@@ -68,15 +68,20 @@ def live_panel(threshold):
                f'<small>{sub}</small></div>')
     st.write("")
 
-    # ---------- Числа ----------
-    c = st.columns(3)   # перший рядок: кути
-    c[0].metric("Крен (roll)", f"{data['roll']:+.1f}°")
-    c[1].metric("Нахил (pitch)", f"{data['pitch']:+.1f}°")
-    c[2].metric("Рискання (yaw)", f"{data['yaw']:.0f}°")
-    c = st.columns(3)   # другий рядок: гіроскоп
-    c[0].metric("Гіро X", f"{data['gx']:+.1f} °/с")
-    c[1].metric("Гіро Y", f"{data['gy']:+.1f} °/с")
-    c[2].metric("Гіро Z", f"{data['gz']:+.1f} °/с")
+    # ---------- Прилад нахилу (JavaScript) і числа ----------
+    left, right = st.columns([2, 3], vertical_alignment="center")
+    with left:
+        # Авіагоризонт малює ui/js_components/horizon.js — плавно, 60 кадрів на секунду
+        js.horizon(data["roll"], data["pitch"], data["stable"])
+    with right:
+        c = st.columns(3)   # перший рядок: кути
+        c[0].metric("Крен (roll)", f"{data['roll']:+.1f}°")
+        c[1].metric("Нахил (pitch)", f"{data['pitch']:+.1f}°")
+        c[2].metric("Рискання (yaw)", f"{data['yaw']:.0f}°")
+        c = st.columns(3)   # другий рядок: гіроскоп
+        c[0].metric("Гіро X", f"{data['gx']:+.1f} °/с")
+        c[1].metric("Гіро Y", f"{data['gy']:+.1f} °/с")
+        c[2].metric("Гіро Z", f"{data['gz']:+.1f} °/с")
 
     # ---------- Графіки за останні 10 секунд ----------
     hist = snap["history"]
