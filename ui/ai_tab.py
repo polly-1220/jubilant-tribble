@@ -4,7 +4,7 @@
 import streamlit as st
 
 from core import analysis, captures, config, detector
-from ui import style
+from ui import js, style
 
 CONF_NOTE = "впевненість моделі, не оцінка небезпеки"
 
@@ -116,39 +116,16 @@ def review_capture(cap_id, conf):
         return
 
     st.write("")
-    for f in a["findings"]:
-        finding_card(cap_id, f)
-
-
-def finding_card(cap_id, f):
-    with st.container(border=True):
-        c1, c2 = st.columns([2, 3], gap="medium")
-        with c1:
-            st.image(analysis.crop_finding(cap_id, f), width="stretch")
-        with c2:
-            style.html(f'<div class="rb-card-title">Знахідка №{f["n"]}'
-                       f'{style.status_pill(f["status"])}</div>')
-            style.meter(f["confidence"], "Впевненість моделі, не оцінка небезпеки.")
-            style.html(f'<div class="rb-note" style="margin-top:4px">Довжина ≈ {f["length_px"]:.0f} px'
-                       f' · площа маски {f["area_px"]} px</div>')
-
-            b1, b2, b3 = st.columns(3)
-            if b1.button("Підтвердити", icon=":material/check:", key=f"ok_{cap_id}_{f['n']}",
-                         disabled=f["status"] == analysis.CONFIRMED, width="stretch"):
-                analysis.set_review(cap_id, f["n"], status=analysis.CONFIRMED)
-                st.rerun()
-            if b2.button("Відхилити", icon=":material/close:", key=f"no_{cap_id}_{f['n']}",
-                         disabled=f["status"] == analysis.REJECTED, width="stretch"):
-                analysis.set_review(cap_id, f["n"], status=analysis.REJECTED)
-                st.rerun()
-            if b3.button("Скинути", icon=":material/undo:", key=f"reset_{cap_id}_{f['n']}",
-                         disabled=f["status"] == analysis.PENDING, width="stretch"):
-                analysis.set_review(cap_id, f["n"], status=analysis.PENDING)
-                st.rerun()
-
-            comment = st.text_input("Коментар", value=f["comment"],
-                                    key=f"cm_{cap_id}_{f['n']}",
-                                    placeholder="напр.: тріщина в штукатурці біля вікна")
-            if comment != f["comment"]:
-                analysis.set_review(cap_id, f["n"], comment=comment)
-                st.toast("Коментар збережено")
+    # Картки знахідок малює JavaScript (ui/js_components/findings.js),
+    # а рішення людини (статус, коментар) повертаються сюди і записуються в базу
+    event = js.findings(cap_id, a["findings"], "Впевненість моделі, не оцінка небезпеки.",
+                        key=f"findings_{cap_id}")
+    if event and event.get("id") != st.session_state.get("findings_last_event"):
+        st.session_state["findings_last_event"] = event["id"]
+        if event["action"] == "status":
+            analysis.set_review(cap_id, event["n"], status=event["status"])
+            st.rerun()
+        elif event["action"] == "comment":
+            analysis.set_review(cap_id, event["n"], comment=event["comment"])
+            st.toast("Коментар збережено")
+            st.rerun()   # щоб картка одразу показала збережений коментар

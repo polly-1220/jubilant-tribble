@@ -1,7 +1,6 @@
 """
 Вкладка «Дрон»: підключення, живі кути, графіки, індикатор «СТАБІЛЬНО».
 """
-import pandas as pd
 import streamlit as st
 
 from core import config
@@ -83,24 +82,16 @@ def live_panel(threshold):
         c[1].metric("Гіро Y", f"{data['gy']:+.1f} °/с")
         c[2].metric("Гіро Z", f"{data['gz']:+.1f} °/с")
 
-    # ---------- Графіки за останні 10 секунд ----------
+    # ---------- Графіки за останні 10 секунд (малює JavaScript: charts.js) ----------
     hist = snap["history"]
     if len(hist) < 2:
         return
-    df = pd.DataFrame(hist)
-    df["час, с"] = df["t"] - df["t"].iloc[-1]   # 0 = зараз, -10 = 10 с тому
-    df = df[df["час, с"] >= -HISTORY_SEC]         # лише останні 10 секунд
-
-    g1, g2 = st.columns(2)
-    with g1:
-        st.caption("Кути, °")
-        angles = df.rename(columns={"roll": "крен", "pitch": "нахил"})
-        st.line_chart(angles, x="час, с", y=["крен", "нахил"], height=250,
-                      color=["#1E6BFF", "#00B8D9"])
-    with g2:
-        st.caption("Гіроскоп, °/с (лінії «поріг +» і «поріг −» — межі стабільності)")
-        gyro = df.rename(columns={"gx": "X", "gy": "Y", "gz": "Z"})
-        gyro["поріг +"] = threshold
-        gyro["поріг −"] = -threshold
-        st.line_chart(gyro, x="час, с", y=["X", "Y", "Z", "поріг +", "поріг −"], height=250,
-                      color=["#1E6BFF", "#00B8D9", "#FF8A3D", "#BFCBDA", "#BFCBDA"])
+    now = hist[-1]["t"]
+    recent = [h for h in hist if now - h["t"] <= HISTORY_SEC]
+    step = max(1, len(recent) // 200)        # не більше ~200 точок — графік і так плавний
+    recent = recent[::step] + ([recent[-1]] if (len(recent) - 1) % step else [])
+    js.charts(
+        t=[round(h["t"] - now, 2) for h in recent],
+        series={k: [round(h[k], 2) for h in recent] for k in ("roll", "pitch", "gx", "gy", "gz")},
+        threshold=threshold,
+    )

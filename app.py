@@ -5,7 +5,7 @@ ReBuildDrone — головний файл застосунку.
 import streamlit as st
 
 from core import config, db
-from ui import ai_tab, camera_tab, drone_tab, facade_tab, report_tab, style
+from ui import ai_tab, camera_tab, drone_tab, facade_tab, js, report_tab, style
 
 # Налаштування сторінки (має бути першою командою Streamlit)
 st.set_page_config(page_title="ReBuildDrone", page_icon=str(config.STATIC_DIR / "icon.png"),
@@ -69,7 +69,7 @@ with st.sidebar:
                'з великою любов\'ю до чайок</div>')
 
 # ---------- Банер ----------
-style.hero("ReBuild", "Drone",
+js.hero("ReBuild", "Drone",
            "Пошук тріщин на фасаді макета: стабілізація дрона, зйомка, AI-аналіз "
            "і перевірка людиною.",
            "Дрон «Чайка» · обстеження фасадів")
