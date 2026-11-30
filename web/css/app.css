@@ -1,0 +1,118 @@
+/*
+  Дизайн ReBuildDrone: строгий інженерний стиль у синіх тонах (як дрон «Чайка»).
+  Кольори зібрані в змінних нижче — щоб змінити тему, достатньо поміняти їх.
+*/
+@font-face { font-family: Montserrat; src: url('../fonts/montserrat-latin.woff2') format('woff2'); font-weight: 100 900; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+2000-206F, U+20AC, U+2122, U+2212; }
+@font-face { font-family: Montserrat; src: url('../fonts/montserrat-cyrillic.woff2') format('woff2'); font-weight: 100 900; unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+
+:root {
+  --ink: #0F2A4A;        /* темно-синій: заголовки, текст */
+  --text: #0D2340;
+  --muted: #5E7391;      /* другорядний текст */
+  --blue: #1E6BFF;       /* головний колір */
+  --blue-dark: #1557D6;
+  --line: #D3DDEA;       /* тонкі рамки */
+  --bg: #F4F7FB;
+  --panel: #EAF0F8;
+  --field: #E8F1FF;
+  --green: #16B877;
+  --yellow: #FFC83D;
+  --red: #FF4D6D;
+  --grey: #B4BFCC;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  font-family: Montserrat, -apple-system, sans-serif;
+  color: var(--text); background: var(--bg);
+  display: grid; grid-template-columns: 290px minmax(0, 1fr); min-height: 100vh;
+}
+@media (max-width: 900px) { body { grid-template-columns: 1fr; } .sidebar { order: 2; } }
+
+/* ---------- Бічна панель ---------- */
+.sidebar { background: var(--panel); border-right: 1px solid var(--line); padding: 28px 20px; }
+.sidebar h2 { font-size: 1.05rem; margin: 0 0 10px; }
+.sidebar hr { border: 0; border-top: 1px solid var(--line); margin: 20px 0; }
+.muted { color: var(--muted); font-size: .85rem; }
+
+/* ---------- Основна частина ---------- */
+.main { padding: 28px clamp(16px, 4vw, 48px) 48px; max-width: 1200px; width: 100%; }
+h3 {
+  display: inline-block; margin: 18px 0 6px; padding-bottom: 8px; font-size: 1.6rem; font-weight: 700; color: var(--ink);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 12' preserveAspectRatio='none'%3E%3Cpath d='M3 8 C 40 3, 80 11, 120 6 S 180 4, 197 7' fill='none' stroke='%23FFD447' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E") left bottom / 100% 12px no-repeat;
+}
+h4 { margin: 20px 0 8px; font-size: 1.15rem; }
+p.caption, .caption { color: var(--muted); font-size: .85rem; margin: 4px 0 12px; }
+
+/* ---------- Вкладки-розділи ---------- */
+.tabs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border: 1px solid var(--line);
+  border-radius: 8px; overflow: hidden; background: #fff; margin: 14px 0 6px; }
+@media (max-width: 640px) { .tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.tabs button { font: inherit; font-size: .88rem; padding: 8px 6px; border: 0; border-right: 1px solid var(--line);
+  background: #fff; color: var(--text); cursor: pointer; }
+.tabs button:last-child { border-right: 0; }
+.tabs button:hover { color: var(--blue); }
+.tabs button.active { background: var(--field); color: var(--blue); font-weight: 600; box-shadow: inset 0 0 0 1px var(--blue); }
+.section { display: none; }
+.section.active { display: block; }
+
+/* ---------- Кнопки, повзунки ---------- */
+.btn { font: inherit; font-weight: 600; font-size: .9rem; padding: 9px 16px; border-radius: 8px; cursor: pointer;
+  border: 1px solid var(--line); background: #fff; color: var(--text); box-shadow: 0 1px 2px rgba(15,42,74,.08); }
+.btn:hover:not(:disabled) { border-color: var(--blue); color: var(--blue); }
+.btn.primary { background: var(--blue); border-color: var(--blue); color: #fff; }
+.btn.primary:hover:not(:disabled) { background: var(--blue-dark); color: #fff; }
+.btn:disabled { opacity: .45; cursor: default; }
+.row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; margin: 10px 0; }
+.row .btn { min-width: 180px; }
+.slider { display: block; margin: 14px 0; }
+.slider label { display: flex; justify-content: space-between; font-size: .88rem; }
+.slider input { width: 100%; accent-color: var(--blue); }
+.slider output { color: var(--blue); font-weight: 700; font-variant-numeric: tabular-nums; }
+
+/* ---------- Позначки ---------- */
+.rb-pill { display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px; margin: 2px 4px 2px 0;
+  border: 1px solid var(--line); border-radius: 6px; background: #fff; font-size: .84rem; font-weight: 600; color: var(--ink); }
+.rb-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; flex: none; }
+
+/* ---------- Повідомлення ---------- */
+.alert { border-radius: 10px; padding: 12px 16px; margin: 10px 0; font-size: .9rem; }
+.alert.error { background: #FFE9ED; color: #8A1C2F; }
+.alert.info { background: var(--field); color: #123A6B; }
+.alert.warn { background: #FFF6DB; color: #6B4E00; }
+
+/* ---------- Великий індикатор стабільності ---------- */
+.rb-status { border: 1px solid var(--line); border-left-width: 6px; border-radius: 10px; padding: 14px 20px 12px;
+  background: #fff; color: var(--ink); margin: 10px 0 14px; }
+.rb-status b { display: block; font-weight: 800; font-size: clamp(1.4rem, 3.4vw, 2.1rem); letter-spacing: .02em;
+  font-variant-numeric: tabular-nums; }
+.rb-status small { font-size: .92rem; color: var(--muted); }
+
+/* ---------- Порожній стан з чайкою ---------- */
+.rb-empty { border: 1px dashed #B7C6DA; border-radius: 10px; padding: 18px; text-align: center; color: var(--muted);
+  background: #fff; margin: 12px 0; }
+.rb-pet { display: inline-block; }
+.rb-pet svg { display: block; width: 100%; height: auto; }
+.rb-empty .rb-pet { display: block; margin: 0 auto 4px; width: 62px; }
+
+/* ---------- Метрики ---------- */
+.metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.metric { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 10px 16px;
+  box-shadow: 0 1px 3px rgba(15,42,74,.06); }
+.metric .lbl { font-size: .82rem; color: var(--text); }
+.metric .val { font-size: 1.7rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.drone-live { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 20px; align-items: center; }
+@media (max-width: 760px) { .drone-live { grid-template-columns: 1fr; } .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* ---------- Бічна панель: записка, підпис ---------- */
+.rb-sticky { position: relative; margin: 22px 6px 6px; padding: 16px 14px 12px; background: #FFF3A8; color: #3B3320;
+  font-size: .84rem; line-height: 1.55; transform: rotate(-2deg); box-shadow: 0 6px 12px rgba(15,42,74,.15);
+  border-radius: 2px 2px 14px 2px; }
+.rb-sticky::before { content: ""; position: absolute; top: -9px; left: 50%; width: 70px; height: 18px;
+  transform: translateX(-50%) rotate(3deg); background: rgba(190, 215, 255, .75); }
+.rb-sticky b { display: block; font-style: italic; margin-bottom: 4px; }
+.rb-sticky s { opacity: .6; }
+.rb-footer { font-size: .78rem; color: var(--muted); margin-top: 14px; display: flex; align-items: center; gap: 6px; }
+.rb-footer .rb-pet { width: 40px; flex: none; }
+.rb-credit { font-size: .78rem; color: var(--muted); font-style: italic; margin-top: 4px; }

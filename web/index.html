@@ -1,0 +1,52 @@
+<!doctype html>
+<!--
+  ReBuildDrone — веб-застосунок на JavaScript.
+  Працює в Google Chrome (бо тільки Chrome і Edge вміють говорити з дроном через USB — Web Serial).
+  Запуск: див. README.md, розділ «Запуск».
+-->
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ReBuildDrone</title>
+  <link rel="icon" href="img/icon.png">
+  <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/hero.css">
+</head>
+<body>
+  <!-- ---------- Бічна панель ---------- -->
+  <aside class="sidebar" id="sidebar">
+    <h2>Обстеження</h2>
+    <div id="survey-box" class="muted">З'явиться на етапі зі збереженням знімків.</div>
+
+    <hr>
+    <h2>Стан системи</h2>
+    <div id="system-status"></div>
+
+    <div id="sticky"></div>
+    <div class="rb-footer"><span class="rb-pet" id="footer-gull"></span>ReBuildDrone · працює без інтернету</div>
+    <div class="rb-credit">зроблено школяркою для конкурсу, з великою любов'ю до чайок</div>
+  </aside>
+
+  <!-- ---------- Основна частина ---------- -->
+  <main class="main">
+    <div id="hero"></div>
+
+    <nav class="tabs" id="tabs" role="tablist">
+      <button role="tab" data-section="drone">Чайка</button>
+      <button role="tab" data-section="camera">Зйомка</button>
+      <button role="tab" data-section="ai">AI-аналіз</button>
+      <button role="tab" data-section="report">Звіт</button>
+      <button role="tab" data-section="facade">Схема фасаду</button>
+    </nav>
+
+    <section id="section-drone" class="section"></section>
+    <section id="section-camera" class="section"></section>
+    <section id="section-ai" class="section"></section>
+    <section id="section-report" class="section"></section>
+    <section id="section-facade" class="section"></section>
+  </main>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

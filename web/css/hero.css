@@ -1,0 +1,129 @@
+/* Стилі банера ReBuildDrone (js/ui/hero.js): фон-«креслення», чайка-талісман, зграйка,
+   хмаринка з фразою, каракулі. Перенесено з ui/style.py, щоб банер жив на JavaScript. */
+/* ---------- Заголовок-банер ---------- */
+.rb-hero {
+  position: relative;
+  padding: 22px 26px 20px;
+  margin: 4px 0 14px;
+  border-radius: 12px;
+  background: linear-gradient(115deg, #0B2140 0%, #123A6B 60%, #1C4F8F 100%);
+  color: #FFFFFF;
+  overflow: hidden;
+}
+/* ледь помітна «креслярська» сітка на банері */
+.rb-hero::before {
+  content: ""; position: absolute; inset: 0; opacity: .12;
+  background-image:
+    linear-gradient(rgba(255,255,255,.6) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.6) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+.rb-hero > * { position: relative; }
+.rb-hero h1 {
+  font-weight: 800;
+  font-size: clamp(1.8rem, 4vw, 2.6rem);
+  line-height: 1.1;
+  margin: 0;
+  padding: 0;
+  letter-spacing: -0.02em;
+  color: #FFFFFF;
+}
+.rb-hero h1 span { color: #7FB2FF; }
+.rb-hero p { margin: 6px 0 0; font-size: 1rem; color: #C9D8EE; max-width: 520px; }
+.rb-tag {
+  display: inline-block; margin-bottom: 10px;
+  font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+  padding: 3px 10px; border-radius: 4px;
+  border: 1px solid rgba(255,255,255,.35); color: #DCE8FA;
+}
+
+/* ---------- Чайки (бо дрон називається «Чайка») ---------- */
+.rb-gull { display: inline-block; vertical-align: middle; flex: none; }
+.rb-gull path { fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.rb-hero .rb-flock { position: absolute; right: 170px; top: 14px; width: 260px; height: 120px; color: #D6E5FB; pointer-events: none; }
+.rb-flock .rb-gull { position: absolute; animation: rb-glide 9s ease-in-out infinite; }
+.rb-flock .rb-gull svg { animation: rb-flap 1.4s ease-in-out infinite; transform-origin: 50% 60%; }
+.rb-flock .g1 { left: 10px; top: 46px; width: 70px; }
+.rb-flock .g2 { left: 110px; top: 10px; width: 48px; animation-delay: -3s; opacity: .8; }
+.rb-flock .g2 svg { animation-delay: -.5s; }
+.rb-flock .g3 { left: 190px; top: 60px; width: 34px; animation-delay: -6s; opacity: .6; }
+.rb-flock .g3 svg { animation-delay: -.9s; }
+@keyframes rb-glide { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(-14px, -8px); } }
+@keyframes rb-flap { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(.55); } }
+@media (prefers-reduced-motion: reduce) { .rb-flock .rb-gull, .rb-flock .rb-gull svg { animation: none; } }
+@media (max-width: 700px) { .rb-hero .rb-flock { display: none; } }
+.rb-mascot { position: absolute; right: 26px; bottom: -6px; width: 128px; pointer-events: auto; }
+.rb-mascot svg { display: block; width: 100%; height: auto; transform-origin: 50% 90%;
+  animation: rb-gull-life 8s ease-in-out infinite; filter: drop-shadow(0 4px 6px rgba(0,0,0,.25)); }
+/* Цикл 8 с: чайка кліває головою, потім присідає... і робить «бомбочку» */
+@keyframes rb-gull-life {
+  0%, 14%, 30%, 58%, 76%, 100% { transform: rotate(0) scale(1, 1); }
+  20% { transform: rotate(-7deg); }  25% { transform: rotate(2deg); }
+  62% { transform: scale(1.04, .93); }  68% { transform: scale(1.05, .9) rotate(-3deg); }
+  72% { transform: scale(.98, 1.04); }
+}
+.rb-drop, .rb-splat { position: absolute; opacity: 0; pointer-events: none; }
+.rb-drop { left: 82%; top: 58%; width: 10%; aspect-ratio: 3 / 4; background: #FFFFFF;
+  border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; box-shadow: inset -1px -1px 0 #C9D3DF;
+  animation: rb-drop 8s ease-in infinite; }
+@keyframes rb-drop {
+  0%, 69% { opacity: 0; transform: translateY(0); }
+  70% { opacity: 1; transform: translateY(0); }
+  80% { opacity: 1; transform: translateY(200%); }
+  81%, 100% { opacity: 0; transform: translateY(200%); }
+}
+.rb-splat { left: 72%; top: 84%; width: 26%; height: 8%; background: #FFFFFF; border-radius: 50%;
+  box-shadow: -9px 2px 0 -2px #FFFFFF, 10px 3px 0 -2px #FFFFFF, 0 -4px 0 -3px #FFFFFF; animation: rb-splat 8s ease-out infinite; }
+@keyframes rb-splat {
+  0%, 79% { opacity: 0; transform: scale(.2); }
+  82% { opacity: 1; transform: scale(1.15); }
+  86%, 95% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1); }
+}
+@media (prefers-reduced-motion: reduce) { .rb-mascot svg { animation: none; } .rb-drop, .rb-splat { display: none; } }
+@media (max-width: 900px) { .rb-mascot { width: 92px; right: 12px; } .rb-hero p { padding-right: 90px; } }
+
+/* Наведи мишку на чайку — вона підстрибне і щось скаже */
+.rb-mascot { cursor: pointer; transition: transform .2s; }
+.rb-mascot:hover { transform: translateY(-6px); }
+.rb-say {
+  position: absolute; right: 150px; bottom: 74px; max-width: 230px; z-index: 2;
+  background: #FFFFFF; color: #0F2A4A; font-size: .82rem; font-weight: 700; line-height: 1.3;
+  padding: 8px 12px; border-radius: 12px; box-shadow: 0 6px 16px rgba(0,0,0,.25);
+  opacity: 0; transform: translateY(6px) scale(.95); transform-origin: 100% 100%;
+  transition: opacity .18s, transform .18s; pointer-events: none;
+}
+.rb-say::after { content: ""; position: absolute; right: -7px; bottom: 12px; border: 8px solid transparent;
+  border-left-color: #FFFFFF; border-right: 0; }
+.rb-mascot:hover ~ .rb-say { opacity: 1; transform: none; }
+@media (max-width: 900px) { .rb-say { right: 108px; bottom: 56px; max-width: 170px; } }
+
+/* Чайка, яка іноді пролітає через увесь банер */
+.rb-flyby { position: absolute; top: 22px; left: -80px; width: 56px; color: #FFFFFF; opacity: .85;
+  pointer-events: none; animation: rb-flyby 17s linear infinite; animation-delay: 3s; }
+.rb-flyby svg { display: block; animation: rb-flap .5s ease-in-out infinite; transform-origin: 50% 60%; }
+@keyframes rb-flyby {
+  0% { left: -80px; top: 30px; }
+  30% { left: calc(100% + 80px); top: 4px; }
+  100% { left: calc(100% + 80px); top: 4px; }
+}
+@media (prefers-reduced-motion: reduce) { .rb-flyby { display: none; } .rb-mascot:hover { transform: none; } }
+
+/* ---------- Каракулі «від руки» ---------- */
+.rb-doodle { position: absolute; pointer-events: none; color: #FFD447; }
+.rb-doodle svg { display: block; width: 100%; height: auto; overflow: visible; }
+.rb-doodle path { fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.rb-hand { font-style: italic; font-weight: 700; letter-spacing: .01em; }
+.rb-note-arrow { right: 138px; bottom: 6px; width: 100px; }
+.rb-note-arrow .rb-hand { position: absolute; right: 100%; top: -2px; margin-right: 4px; font-size: .9rem; transform: rotate(-5deg); white-space: nowrap; }
+.rb-hero h1 .rb-spark { display: inline-block; width: .42em; margin-left: .12em; vertical-align: .9em; color: #FFD447; }
+.rb-hero h1 .rb-spark.small { width: .26em; margin-left: .02em; vertical-align: 1.5em; color: #FFFFFF; }
+.rb-hero h1 .rb-spark svg { display: block; width: 100%; height: auto; }
+.rb-hero h1 .rb-spark path { fill: none; stroke: currentColor; stroke-linecap: round; }
+@media (max-width: 900px) { .rb-note-arrow { display: none; } }
+
+/* ---------- Додатки для JavaScript-версії ---------- */
+.rb-hero { margin: 0 0 2px; }
+.rb-hero h1 { font-family: Montserrat, sans-serif; }
+.rb-say.show { opacity: 1; transform: none; }
+.rb-mascot:focus-visible { outline: 2px dashed #FFD447; outline-offset: 4px; border-radius: 8px; }
