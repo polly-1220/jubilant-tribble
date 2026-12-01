@@ -116,3 +116,33 @@ p.caption, .caption { color: var(--muted); font-size: .85rem; margin: 4px 0 12px
 .rb-footer { font-size: .78rem; color: var(--muted); margin-top: 14px; display: flex; align-items: center; gap: 6px; }
 .rb-footer .rb-pet { width: 40px; flex: none; }
 .rb-credit { font-size: .78rem; color: var(--muted); font-style: italic; margin-top: 4px; }
+
+/* ---------- Поля, перемикач, розгортки ---------- */
+.field { display: flex; flex-direction: column; gap: 6px; font-size: .88rem; margin: 6px 0; }
+.field select, .field input, .field textarea { font: inherit; font-size: .9rem; padding: 8px 10px; border: 1px solid var(--line);
+  border-radius: 8px; background: var(--field); color: var(--text); }
+.row .field { margin: 0; min-width: 240px; }
+.switch { display: flex; align-items: center; gap: 10px; margin: 12px 0 2px; font-size: .92rem; cursor: pointer; }
+.switch input { width: 40px; height: 22px; accent-color: var(--blue); }
+details.box { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 10px 16px; margin: 12px 0; }
+details.box summary { cursor: pointer; font-weight: 600; }
+details.box[open] summary { margin-bottom: 8px; }
+.sidebar details.box { background: transparent; }
+
+/* ---------- Живий перегляд камери ---------- */
+.cam-live { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 20px; margin: 12px 0; }
+@media (max-width: 760px) { .cam-live { grid-template-columns: 1fr; } }
+.cam-view { position: relative; border-radius: 10px; overflow: hidden; background: #0B2140; }
+.cam-view video { display: block; width: 100%; height: auto; }
+.cam-view canvas { position: absolute; left: 0; top: 0; pointer-events: none; }
+
+/* ---------- Галерея ---------- */
+.gallery { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+@media (max-width: 900px) { .gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .gallery { grid-template-columns: 1fr; } }
+.gcard { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 6px; }
+.gcard img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 8px; }
+.gcard .btn { align-self: flex-start; }
+
+/* Приховані блоки (атрибут hidden) не показуємо, навіть якщо в них є display */
+[hidden] { display: none !important; }

@@ -1,9 +1,12 @@
 // Головний файл сайту: банер, бічна панель і перемикання розділів.
 
 import { COLORS } from './config.js';
+import { loadOpenCv } from './vision/opencv.js';
 import { emptyHtml, mascotHtml, pill } from './ui/art.js';
+import { renderCameraTab } from './ui/camera-tab.js';
 import { renderDroneTab } from './ui/drone-tab.js';
 import { renderHero } from './ui/hero.js';
+import { renderSurveys } from './ui/surveys.js';
 
 // ---------- Банер ----------
 renderHero(document.getElementById('hero'), {
@@ -23,6 +26,16 @@ document.getElementById('system-status').innerHTML =
   ('serial' in navigator ? '' :
     '<div class="alert warn">Цей браузер не вміє працювати з дроном через USB. Відкрий сайт у Google Chrome.</div>');
 
+// OpenCV (камера, мітки, якість) — великий файл, тому вантажимо його у фоні одразу після старту
+const cvPill = document.createElement('div');
+cvPill.innerHTML = pill('OpenCV · завантажується…', COLORS.yellow);
+document.getElementById('system-status').prepend(cvPill);
+setTimeout(() => {
+  loadOpenCv()
+    .then(() => { cvPill.innerHTML = pill('OpenCV · ArUco', COLORS.green); })
+    .catch((e) => { cvPill.innerHTML = pill('OpenCV: помилка', COLORS.red) + `<div class="alert error">${e.message}</div>`; });
+}, 800);
+
 document.getElementById('sticky').innerHTML =
   '<div class="rb-sticky"><b>Справи на сьогодні:</b>' +
   '<s>1. зібрати дрон</s><br><s>2. написати програму</s><br>' +
@@ -30,11 +43,12 @@ document.getElementById('sticky').innerHTML =
 document.getElementById('footer-gull').outerHTML = mascotHtml(40);
 
 // ---------- Розділи ----------
+renderSurveys(document.getElementById('survey-box'));
 renderDroneTab(document.getElementById('section-drone'));
+renderCameraTab(document.getElementById('section-camera'));
 
 // Розділи, які з'являться на наступних етапах переписування на JavaScript
 const soon = {
-  camera: ['Зйомка макета', 'Етап 2: камера, автозйомка, ArUco-мітки, якість кадру, галерея.'],
   ai: ['AI-аналіз і перевірка людиною', 'Етап 3: пошук тріщин і перевірка кожної знахідки.'],
   report: ['PDF-звіт', 'Етап 4: звіт PDF українською.'],
   facade: ['Схема фасаду', 'Етап 4: схема секторів A1–C3.'],
