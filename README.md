@@ -21,7 +21,7 @@ Betaflight Configurator), індикатор «СТАБІЛЬНО», авіаг�
 cd ~/Documents/ReBuildDrone/web && python3 -m http.server 8080 --bind 127.0.0.1
 ```
    (це лише вбудований у macOS «роздавач файлів», сам застосунок — на JavaScript)
-2. Відкрий у **Google Chrome**: http://localhost:8080
+2. Відкрий у **Google Chrome**: http://127.0.0.1:8080 (саме так, а не «localhost» — так сторінка відкривається одразу)
    (Safari не вміє працювати з USB-портом, тому потрібен саме Chrome або Edge).
 3. Розділ «Чайка» → «Підключити» → у вікні Chrome вибери дрон («STM32» / «usbmodem»).
 
