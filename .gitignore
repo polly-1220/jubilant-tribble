@@ -1,19 +1,9 @@
-# Віртуальне середовище — кожен створює своє (pip install -r requirements.txt)
-.venv/
-
-# Службові файли Python і macOS
-__pycache__/
-*.pyc
+# Службові файли macOS
 .DS_Store
 
-# Дані зйомки, звіти і логи — створюються під час роботи програми
-data/raw/*
-data/annotated/*
-data/masks/*
-data/import/*
-data/*.db
-data/*.db-*
-reports/*
-logs/*
-# ...але порожні папки зберігаємо (файли .gitkeep)
-!**/.gitkeep
+# Старе Python-середовище (Python-версія тепер у гілці python-version)
+.venv/
+.venv.nosync/
+__pycache__/
+*.pyc
+data/

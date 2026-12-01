@@ -143,6 +143,7 @@ details.box[open] summary { margin-bottom: 8px; }
 .gcard { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 6px; }
 .gcard img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 8px; }
 .gcard .btn { align-self: flex-start; }
+.gcard canvas { width: 100%; height: auto; border-radius: 8px; display: block; }
 
 /* ---------- AI-аналіз ---------- */
 .panel { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 12px 18px; margin: 12px 0; }
@@ -173,6 +174,16 @@ hr.sep { border: 0; border-top: 1px solid var(--line); margin: 20px 0 6px; }
 .fd-buttons { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0; }
 .fd-buttons .btn { min-width: 0; padding: 8px; }
 code { font-size: .85em; background: var(--field); padding: 1px 5px; border-radius: 4px; }
+
+/* ---------- Звіт ---------- */
+.sector-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; max-width: 520px; margin: 8px 0 12px; }
+.sector-tile { background: #fff; border: 1px solid var(--line); border-top: 5px solid; border-radius: 8px; padding: 10px 12px;
+  display: flex; flex-direction: column; gap: 2px; }
+.sector-tile b { font-size: 1.2rem; }
+.sector-tile span { font-size: .85rem; color: var(--muted); }
+.tbl { width: 100%; border-collapse: collapse; font-size: .85rem; background: #fff; }
+.tbl th, .tbl td { border: 1px solid var(--line); padding: 6px 8px; text-align: left; }
+.tbl th { background: var(--field); }
 
 /* Приховані блоки (атрибут hidden) не показуємо, навіть якщо в них є display */
 [hidden] { display: none !important; }

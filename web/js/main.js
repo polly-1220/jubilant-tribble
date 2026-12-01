@@ -2,11 +2,13 @@
 
 import { COLORS } from './config.js';
 import { loadOpenCv } from './vision/opencv.js';
-import { emptyHtml, mascotHtml, pill } from './ui/art.js';
+import { mascotHtml, pill } from './ui/art.js';
 import { renderAiTab } from './ui/ai-tab.js';
 import { renderCameraTab } from './ui/camera-tab.js';
 import { renderDroneTab } from './ui/drone-tab.js';
+import { renderFacadeTab } from './ui/facade-tab.js';
 import { renderHero } from './ui/hero.js';
+import { renderReportTab } from './ui/report-tab.js';
 import { renderSurveys } from './ui/surveys.js';
 
 // ---------- Банер ----------
@@ -48,16 +50,8 @@ renderSurveys(document.getElementById('survey-box'));
 renderDroneTab(document.getElementById('section-drone'));
 renderCameraTab(document.getElementById('section-camera'));
 renderAiTab(document.getElementById('section-ai'));
-
-// Розділи, які з'являться на наступних етапах переписування на JavaScript
-const soon = {
-  report: ['PDF-звіт', 'Етап 4: звіт PDF українською.'],
-  facade: ['Схема фасаду', 'Етап 4: схема секторів A1–C3.'],
-};
-for (const [id, [title, text]] of Object.entries(soon)) {
-  document.getElementById(`section-${id}`).innerHTML =
-    `<h3>${title}</h3>${emptyHtml(`<b>Скоро буде.</b><br>${text}`)}`;
-}
+renderReportTab(document.getElementById('section-report'));
+renderFacadeTab(document.getElementById('section-facade'));
 
 // Перемикання розділів (вибраний запам'ятовується в адресі: #drone, #camera, …)
 const tabs = [...document.querySelectorAll('#tabs button')];
@@ -73,3 +67,4 @@ function show(section) {
 }
 tabs.forEach((t) => t.addEventListener('click', () => show(t.dataset.section)));
 show(location.hash.slice(1));
+window.addEventListener('hashchange', () => show(location.hash.slice(1)));   // кнопки «назад/вперед» браузера

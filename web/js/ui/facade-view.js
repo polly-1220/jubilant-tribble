@@ -1,9 +1,9 @@
 // Інтерактивна схема фасаду: 9 секторів A1–C3.
 // - колір сектора: за кількістю ПІДТВЕРДЖЕНИХ тріщин (колір приходить з Python);
 // - наведи мишку — сектор підсвічується і з'являється підказка;
-// - клікни — сектор вибрано, Python покаже його знахідки; клікни ще раз — вибір знято.
+// - клікни — сектор вибрано, нижче з'являться його знахідки; клікни ще раз — вибір знято.
 
-import { setValue } from './protocol.js';
+import { MASCOT_SVG } from './art.js';
 
 // Розміри креслення (умовні одиниці SVG)
 const W = 720, H = 500;
@@ -37,7 +37,7 @@ function mascot(svg, x, y, width) {
 }
 
 function buildSvg(args) {
-  const { stats = {}, colors = {}, mascot: mascotSvg = '' } = args;
+  const { stats = {}, colors = {}, mascot: mascotSvg = MASCOT_SVG } = args;
   const ink = colors.ink || '#0F2A4A', muted = colors.muted || '#5E7391';
   const line = colors.line || '#D3DDEA', blue = colors.blue || '#1E6BFF';
   const p = [];
@@ -121,7 +121,7 @@ function draw(root) {
     g.addEventListener('click', () => {
       // Клік по вибраному сектору знімає вибір
       state.selected = state.selected === name ? null : name;
-      setValue({ sector: state.selected });
+      state.onSelect?.(state.selected);
       draw(root);
     });
     g.addEventListener('mousemove', (e) => {
@@ -138,6 +138,7 @@ function draw(root) {
 
 export function renderFacade(root, args) {
   state.args = args;
+  state.onSelect = args.onSelect;   // що робити, коли клікнули сектор
   // Python знає, який сектор вибрано (наприклад, після перезавантаження сторінки)
   if (args.selected !== undefined) state.selected = args.selected;
   draw(root);

@@ -4,10 +4,11 @@
 //   images   — знімки: {id, surveyId, time, source, drone, quality, sector, width, height, blob, analysis}
 //   settings — дрібні налаштування, напр. яке обстеження вибране: {key, value}
 //   timing   — лог часу роботи (для тестування): {id, time, kind, ms, imageId, note}
+//   reports  — сформовані PDF-звіти: {id, surveyId, time, name, blob}
 // Дані живуть у цьому браузері на цьому комп'ютері (Chrome → 127.0.0.1:8080).
 
 const DB_NAME = 'rebuilddrone';
-const DB_VERSION = 2;   // 2: додано лог часу (timing)
+const DB_VERSION = 3;   // 2: лог часу (timing); 3: PDF-звіти (reports)
 let dbPromise = null;
 
 function openDb() {
@@ -23,6 +24,7 @@ function openDb() {
       }
       if (!db.objectStoreNames.contains('settings')) db.createObjectStore('settings', { keyPath: 'key' });
       if (!db.objectStoreNames.contains('timing')) db.createObjectStore('timing', { keyPath: 'id', autoIncrement: true });
+      if (!db.objectStoreNames.contains('reports')) db.createObjectStore('reports', { keyPath: 'id', autoIncrement: true });
     };
     req.onsuccess = () => resolve(req.result);
     req.onerror = () => reject(new Error('Не вдалося відкрити базу даних браузера: ' + req.error));
@@ -131,4 +133,22 @@ export async function logTiming(kind, ms, imageId = '', note = '') {
 
 export async function listTiming() {
   return run('timing', 'readonly', (s) => s.getAll());
+}
+
+// ---------- PDF-звіти ----------
+export async function saveReport(report) {
+  return run('reports', 'readwrite', (s) => s.add(report));
+}
+
+export async function listReports() {
+  const all = await run('reports', 'readonly', (s) => s.getAll());
+  return all.sort((a, b) => (a.time < b.time ? 1 : -1));
+}
+
+export async function deleteReport(id) {
+  await run('reports', 'readwrite', (s) => s.delete(id));
+}
+
+export async function getSurvey(id) {
+  return run('surveys', 'readonly', (s) => s.get(id));
 }
