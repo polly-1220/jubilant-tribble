@@ -49,11 +49,7 @@ export async function analyzeImage(canvas) {
   }
   const k = src.width / canvas.width;
   const image = src.getContext('2d').getImageData(0, 0, src.width, src.height);
-  const id = nextId++;
-  const result = await new Promise((resolve, reject) => {
-    waiting.set(id, { resolve, reject });
-    worker.postMessage({ id, type: 'analyze', image }, [image.data.buffer]);   // передаємо без копіювання
-  });
+  const result = await request({ type: 'analyze', image }, [image.data.buffer]);
   // координати міток — назад у розмір вихідного кадру
   const markers = result.markers.map((m) => {
     const corners = m.corners.map(([x, y]) => [x / k, y / k]);
@@ -61,4 +57,56 @@ export async function analyzeImage(canvas) {
     return { id: m.id, corners, center };
   });
   return { sharpness: result.sharpness, brightness: result.brightness, markers };
+}
+
+// Надіслати запит у фоновий потік і дочекатися відповіді
+async function request(message, transfer = []) {
+  startWorker();
+  await readyPromise;
+  const id = nextId++;
+  return new Promise((resolve, reject) => {
+    waiting.set(id, { resolve, reject });
+    worker.postMessage({ id, ...message }, transfer);
+  });
+}
+
+// Кадр потрібної ширини як ImageData (k — у скільки разів зменшено)
+function imageAtWidth(source, width) {
+  const w = Math.min(width, source.width);
+  const k = w / source.width;
+  const c = document.createElement('canvas');
+  c.width = w;
+  c.height = Math.round(source.height * k);
+  c.getContext('2d').drawImage(source, 0, 0, c.width, c.height);
+  return { image: c.getContext('2d').getImageData(0, 0, c.width, c.height), k };
+}
+
+// Повертає знахідки в координатах ВИХІДНОГО фото
+function scaleFindings(findings, k) {
+  const f = 1 / k;
+  return findings.map((x) => ({
+    ...x,
+    bbox: x.bbox.map((v) => v * f),
+    polygons: x.polygons.map((poly) => poly.map(([px, py]) => [px * f, py * f])),
+    areaPx: x.areaPx * f * f,
+    lengthPx: x.lengthPx * f,
+  }));
+}
+
+// Заглушка пошуку тріщин (як у Python: працює на ширині 1024)
+export async function runStub(source, confThr) {
+  const { image, k } = imageAtWidth(source, 1024);
+  const res = await request({ type: 'stub', image, confThr }, [image.data.buffer]);
+  return scaleFindings(res.findings, k);
+}
+
+// AI-модель: завантаження файлу .onnx і запуск
+export async function loadModel(bytes) {
+  return (await request({ type: 'model-load', bytes }, [bytes])).info;
+}
+
+export async function runModel(source, confThr) {
+  const { image, k } = imageAtWidth(source, 1920);
+  const res = await request({ type: 'model-run', image, confThr }, [image.data.buffer]);
+  return scaleFindings(res.findings, k);
 }

@@ -2,10 +2,14 @@
 // OpenCV.js великий (~10 МБ), і його запуск займає кілька секунд. Якщо робити це на самій
 // сторінці, вона «замерзає» і кнопки не натискаються. Тому вся робота з OpenCV — тут, окремо.
 //
-// Сторінка надсилає: {id, type: 'analyze', image: ImageData}
-// Потік відповідає:  {id, sharpness, brightness, markers: [{id, corners}]}  або  {id, error}
+// Сторінка надсилає: {id, type, ...}. Види запитів:
+//   'analyze'    — якість кадру і ArUco-мітки    → {id, sharpness, brightness, markers}
+//   'stub'       — заглушка пошуку тріщин         → {id, findings}
+//   'model-load' — завантажити AI-модель (.onnx)  → {id, info}
+//   'model-run'  — пошук тріщин AI-моделлю        → {id, findings}
+// Якщо щось пішло не так — {id, error}.
 
-importScripts('../../lib/opencv.js');
+importScripts('../../lib/opencv.js', 'crack.js');
 
 let cv = null;
 let detector = null;
@@ -46,16 +50,23 @@ function findMarkers(gray) {
 
 self.onmessage = async (e) => {
   const { id, type, image } = e.data;
-  if (type !== 'analyze') return;
   try {
     await ready;
     if (!cv) throw new Error('OpenCV не запустився');
-    const rgba = cv.matFromImageData(image);
-    const gray = new cv.Mat();
-    cv.cvtColor(rgba, gray, cv.COLOR_RGBA2GRAY);
-    const result = { id, ...measure(gray), markers: findMarkers(gray) };
-    rgba.delete(); gray.delete();
-    self.postMessage(result);
+    if (type === 'analyze') {
+      const rgba = cv.matFromImageData(image);
+      const gray = new cv.Mat();
+      cv.cvtColor(rgba, gray, cv.COLOR_RGBA2GRAY);
+      const result = { id, ...measure(gray), markers: findMarkers(gray) };
+      rgba.delete(); gray.delete();
+      self.postMessage(result);
+    } else if (type === 'stub') {
+      self.postMessage({ id, findings: stubPredict(image, e.data.confThr) });
+    } else if (type === 'model-load') {
+      self.postMessage({ id, info: await loadModel(e.data.bytes) });
+    } else if (type === 'model-run') {
+      self.postMessage({ id, findings: await modelPredict(image, e.data.confThr) });
+    }
   } catch (err) {
     self.postMessage({ id, error: String(err && err.message || err) });
   }

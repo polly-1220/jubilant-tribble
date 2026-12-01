@@ -3,6 +3,7 @@
 import { COLORS } from './config.js';
 import { loadOpenCv } from './vision/opencv.js';
 import { emptyHtml, mascotHtml, pill } from './ui/art.js';
+import { renderAiTab } from './ui/ai-tab.js';
 import { renderCameraTab } from './ui/camera-tab.js';
 import { renderDroneTab } from './ui/drone-tab.js';
 import { renderHero } from './ui/hero.js';
@@ -46,10 +47,10 @@ document.getElementById('footer-gull').outerHTML = mascotHtml(40);
 renderSurveys(document.getElementById('survey-box'));
 renderDroneTab(document.getElementById('section-drone'));
 renderCameraTab(document.getElementById('section-camera'));
+renderAiTab(document.getElementById('section-ai'));
 
 // Розділи, які з'являться на наступних етапах переписування на JavaScript
 const soon = {
-  ai: ['AI-аналіз і перевірка людиною', 'Етап 3: пошук тріщин і перевірка кожної знахідки.'],
   report: ['PDF-звіт', 'Етап 4: звіт PDF українською.'],
   facade: ['Схема фасаду', 'Етап 4: схема секторів A1–C3.'],
 };

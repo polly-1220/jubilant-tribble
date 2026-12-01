@@ -3,10 +3,11 @@
 //   surveys  — обстеження («Макет школи, сторона А»): {id, name, notes, createdAt}
 //   images   — знімки: {id, surveyId, time, source, drone, quality, sector, width, height, blob, analysis}
 //   settings — дрібні налаштування, напр. яке обстеження вибране: {key, value}
+//   timing   — лог часу роботи (для тестування): {id, time, kind, ms, imageId, note}
 // Дані живуть у цьому браузері на цьому комп'ютері (Chrome → 127.0.0.1:8080).
 
 const DB_NAME = 'rebuilddrone';
-const DB_VERSION = 1;
+const DB_VERSION = 2;   // 2: додано лог часу (timing)
 let dbPromise = null;
 
 function openDb() {
@@ -21,6 +22,7 @@ function openDb() {
         images.createIndex('surveyId', 'surveyId');
       }
       if (!db.objectStoreNames.contains('settings')) db.createObjectStore('settings', { keyPath: 'key' });
+      if (!db.objectStoreNames.contains('timing')) db.createObjectStore('timing', { keyPath: 'id', autoIncrement: true });
     };
     req.onsuccess = () => resolve(req.result);
     req.onerror = () => reject(new Error('Не вдалося відкрити базу даних браузера: ' + req.error));
@@ -40,11 +42,11 @@ async function run(storeName, mode, action) {
 }
 
 // ---------- Налаштування ----------
-async function getSetting(key) {
+export async function getSetting(key) {
   const row = await run('settings', 'readonly', (s) => s.get(key));
   return row?.value;
 }
-async function setSetting(key, value) {
+export async function setSetting(key, value) {
   await run('settings', 'readwrite', (s) => s.put({ key, value }));
 }
 
@@ -120,4 +122,13 @@ export function newImageId(date = new Date()) {
 // Повідомляємо всі частини сайту, що знімки змінилися (галерея перемалюється)
 export function notifyChanged() {
   window.dispatchEvent(new CustomEvent('images-changed'));
+}
+
+// ---------- Лог часу (для тестування: скільки триває аналіз кадру, звіт) ----------
+export async function logTiming(kind, ms, imageId = '', note = '') {
+  await run('timing', 'readwrite', (s) => s.add({ time: new Date().toISOString(), kind, ms: Math.round(ms * 10) / 10, imageId, note }));
+}
+
+export async function listTiming() {
+  return run('timing', 'readonly', (s) => s.getAll());
 }
