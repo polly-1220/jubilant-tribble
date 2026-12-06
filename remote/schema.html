@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Схема пульта «Чайка»</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: спокійна інструкція з паяння — чітко, як аркуш з даташита.
+   IDEA: монтажна схема на білому аркуші, кожен провід свого кольору, як справжні дроти.
+   PICTURE: три креслення — загальний ланцюжок, джойстик → ESP32 №1, ESP32 №2 → E28.
+   COLOUR and TYPE: білий/графітовий аркуш, кольори дротів як у наборі перемичок; Manrope + JetBrains Mono для пінів.
+   LAYOUT: заголовок, загальна схема, дві частини з кресленням і таблицею, перевірка безпеки. */
+:root{color-scheme:light dark;--bg:light-dark(#fbfbf8,#15171c);--card:light-dark(#ffffff,#1d2027);--ink:light-dark(#1b1f27,#e9ecf2);--muted:light-dark(#5b6472,#a3abb8);--line:light-dark(#d9dde3,#343944);
+  --red:#e5484d;--black:light-dark(#2b2f36,#c8ccd4);--yellow:#e8a400;--green:#1f9d55;--blue:#2f6fe4;--purple:#8a4fd6;--orange:#ef7b22;--teal:#0f9aa8;--pink:#d6409f;--brown:#9a6b3f;--grey:#7a8494}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px);max-width:1240px;margin:0 auto}
+h1{font-size:clamp(30px,5vw,46px);line-height:1.05;margin:0 0 10px;text-wrap:balance}
+h2{font-size:clamp(22px,3vw,30px);line-height:1.1;margin:0 0 8px}
+p{max-width:70ch;margin:0 0 12px}
+.muted{color:var(--muted)}
+code,.pin{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:.92em}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:clamp(14px,2.5vw,28px);margin:18px 0}
+figure{margin:0}
+figure svg{display:block;width:100%;height:auto;color:var(--ink)}
+figcaption{color:var(--muted);font-size:14px;margin-top:8px}
+table{border-collapse:collapse;width:100%;margin-top:14px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--muted);font-weight:600}
+.sw{display:inline-block;width:28px;height:6px;border-radius:3px;vertical-align:middle;margin-right:8px}
+.warn{border-left:5px solid var(--red);background:light-dark(#fff3f3,#2a1d20)}
+.ok li{margin:6px 0}
+.src{font-size:14px}
+a{color:var(--blue)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--muted)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div class="band">
+  <h1>Схема пульта для дрона «Чайка»</h1>
+  <p class="muted">Що куди підключати: джойстик → ESP32 №1 (ручка керування) → ESP32 №2 з радіомодулем Ebyte E28 (SX1280) → по радіо 2.4 ГГц у приймач ELRS дрона.</p>
+
+  <div class="card">
+    <h2>Загальний ланцюжок</h2>
+    <figure>
+      <svg viewBox="0 0 960 190" role="img" aria-label="Джойстик підключений до ESP32 номер 1, вона через дріт CRSF підключена до ESP32 номер 2, та через SPI до радіомодуля E28, який по радіо говорить з дроном">
+        <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+        <g fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="10" y="50" width="150" height="80" rx="12"/>
+          <rect x="230" y="50" width="170" height="80" rx="12"/>
+          <rect x="490" y="50" width="170" height="80" rx="12"/>
+          <rect x="730" y="50" width="120" height="80" rx="12"/>
+          <path d="M160 90H226" marker-end="url(#ar)"/>
+          <path d="M400 90H486" marker-end="url(#ar)" stroke="#ef7b22" stroke-width="3"/>
+          <path d="M660 90H726" marker-end="url(#ar)"/>
+          <path d="M850 90c20-20 20 20 40 0s20 20 40 0" stroke-dasharray="4 4"/>
+          <path d="M790 50V22M790 22l-10-10M790 22l10-10"/>
+        </g>
+        <g fill="currentColor" font-family="Manrope,sans-serif" font-size="15" text-anchor="middle">
+          <text x="85" y="86" font-weight="800">Джойстик</text><text x="85" y="106" font-size="12">X, Y, кнопка</text>
+          <text x="315" y="86" font-weight="800">ESP32 №1</text><text x="315" y="106" font-size="12">моя програма</text>
+          <text x="575" y="86" font-weight="800">ESP32 №2</text><text x="575" y="106" font-size="12">прошивка ExpressLRS</text>
+          <text x="790" y="86" font-weight="800">E28</text><text x="790" y="106" font-size="12">SX1280</text>
+          <text x="193" y="80" font-size="11">аналог</text>
+          <text x="443" y="80" font-size="11">CRSF</text><text x="443" y="118" font-size="11">GPIO17→13</text>
+          <text x="693" y="80" font-size="11">SPI</text>
+          <text x="890" y="80" font-size="11">2.4 ГГц</text><text x="890" y="122" font-size="12" font-weight="800">дрон</text>
+          <text x="815" y="22" font-size="11" text-anchor="start">антена</text>
+        </g>
+      </svg>
+      <figcaption>Помаранчевий дріт CRSF несе всі канали керування від ручки до радіопередавача.</figcaption>
+    </figure>
+  </div>
+
+  <div class="card">
+    <h2>Частина 1. Джойстик → ESP32 №1</h2>
+    <p>Це те, що в тебе вже є. Програма: <code>remote/chaika_remote/chaika_remote.ino</code>.</p>
+    <figure><svg id="figA" role="img" aria-label="П'ять дротів від джойстика до ESP32 номер 1 і помаранчевий вихід CRSF на GPIO 17"></svg>
+      <figcaption>Живлення джойстика — тільки 3,3 В: від 5 В на входи ESP32 прийде забагато.</figcaption></figure>
+    <table class="stack" id="tA"></table>
+  </div>
+
+  <div class="card">
+    <h2>Частина 2. ESP32 №2 → радіомодуль E28</h2>
+    <p>Піни взяті з офіційної розкладки ExpressLRS для цілі <code>DIY_2400_TX_ESP32_SX1280_E28_via_UART</code>. Цю ціль обираєш в ExpressLRS Configurator — прошивка сама знає ці піни.</p>
+    <figure><svg id="figB" role="img" aria-label="Дев'ять сигнальних дротів і живлення від ESP32 номер 2 до радіомодуля E28, плюс антена"></svg>
+      <figcaption>На самому модулі піни підписані на платі або в його даташиті: з'єднуй за назвою (SCK до SCK тощо), а не за місцем.</figcaption></figure>
+    <table class="stack" id="tB"></table>
+  </div>
+
+  <div class="card">
+    <h2>Частина 3. Як з'єднати дві ESP32</h2>
+    <table class="stack">
+      <thead><tr><th>ESP32 №1 (ручка)</th><th>Що між ними</th><th>ESP32 №2 (ExpressLRS)</th></tr></thead>
+      <tbody>
+        <tr><td><span class="sw" style="background:var(--orange)"></span><span class="pin">GPIO 17</span></td><td>резистор 1 кОм у розриві дроту</td><td><span class="pin">GPIO 13</span> (вхід CRSF, один дріт)</td></tr>
+        <tr><td><span class="sw" style="background:var(--black)"></span><span class="pin">GND</span></td><td>прямий дріт</td><td><span class="pin">GND</span></td></tr>
+      </tbody>
+    </table>
+    <p class="muted" style="margin-top:12px">ExpressLRS використовує GPIO 13 в обидва боки (і приймає канали, і може відповідати). Резистор 1 кОм захищає обидві плати, якщо вони «заговорять» одночасно.</p>
+  </div>
+
+  <div class="card warn">
+    <h2>Перед першим ввімкненням</h2>
+    <ul class="ok">
+      <li><b>Антена — до живлення.</b> Без антени радіомодуль може згоріти.</li>
+      <li><b>E28 живиться тільки від 3,3 В.</b> Модулю 12S вистачає піна 3V3 на ESP32; потужному 27S потрібне окреме сильніше живлення 3,3 В.</li>
+      <li><b>TXEN і RXEN</b> підключай, якщо вони є на твоєму модулі (у версії 27S є точно). Якщо їх немає — пропусти ці два дроти.</li>
+      <li><b>Спільна земля:</b> усі GND з'єднані між собою.</li>
+      <li><b>Пропелери знято</b> на дроні, поки перевіряєш зв'язок.</li>
+      <li>Покажи фото паяння перед ввімкненням — перевіримо разом.</li>
+    </ul>
+  </div>
+
+  <p class="src muted">Джерело пінів частини 2: офіційний репозиторій ExpressLRS, файл <code>TX/DIY 2400 E28.json</code> у <a href="https://github.com/ExpressLRS/targets">github.com/ExpressLRS/targets</a>.</p>
+</div>
+
+<script>
+{
+  // Дроти: [пін зліва, пін справа, колір, підпис на дроті]
+  const A = [
+    ['GND', 'GND', 'var(--black)', 'земля'],
+    ['+5V', '3V3', 'var(--red)', 'живлення 3,3 В'],
+    ['VRx', 'GPIO 34', 'var(--yellow)', 'вісь X → крен'],
+    ['VRy', 'GPIO 35', 'var(--green)', 'вісь Y → нахил'],
+    ['SW', 'GPIO 32', 'var(--blue)', 'кнопка'],
+  ];
+  const B = [
+    ['3V3', 'VCC', 'var(--red)', 'живлення 3,3 В'],
+    ['GND', 'GND', 'var(--black)', 'земля'],
+    ['GPIO 18', 'SCK', 'var(--yellow)', 'SPI такт'],
+    ['GPIO 19', 'MISO', 'var(--green)', 'SPI дані з модуля'],
+    ['GPIO 23', 'MOSI', 'var(--blue)', 'SPI дані в модуль'],
+    ['GPIO 5', 'NSS', 'var(--purple)', 'вибір модуля'],
+    ['GPIO 14', 'NRESET', 'var(--grey)', 'скидання'],
+    ['GPIO 21', 'BUSY', 'var(--teal)', 'модуль зайнятий'],
+    ['GPIO 4', 'DIO1', 'var(--pink)', 'переривання'],
+    ['GPIO 26', 'TXEN', 'var(--brown)', 'передача (якщо є)'],
+    ['GPIO 27', 'RXEN', 'var(--orange)', 'прийом (якщо є)'],
+  ];
+
+  // Малюємо два блоки з пінами і горизонтальні дроти між ними
+  function wiring(svg, rows, leftName, rightName, extra) {
+    const row = 34, top = 64, W = 760, H = top + rows.length * row + 30 + (extra ? 40 : 0);
+    const bx = 40, bw = 170, rx = W - 40 - 170;
+    let s = `<defs><marker id="m${svg.id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>`;
+    s += `<rect x="${bx}" y="20" width="${bw}" height="${rows.length * row + 54}" rx="12" fill="none" stroke="currentColor" stroke-width="2"/>`;
+    s += `<rect x="${rx}" y="20" width="${bw}" height="${rows.length * row + 54}" rx="12" fill="none" stroke="currentColor" stroke-width="2"/>`;
+    s += `<text x="${bx + bw / 2}" y="46" text-anchor="middle" font-weight="800" font-size="16">${leftName}</text>`;
+    s += `<text x="${rx + bw / 2}" y="46" text-anchor="middle" font-weight="800" font-size="16">${rightName}</text>`;
+    rows.forEach(([l, r, c, label], i) => {
+      const y = top + i * row + 14;
+      s += `<line x1="${bx + bw}" y1="${y}" x2="${rx}" y2="${y}" stroke="${c}" stroke-width="5" stroke-linecap="round"/>`;
+      s += `<circle cx="${bx + bw}" cy="${y}" r="6" fill="${c}"/><circle cx="${rx}" cy="${y}" r="6" fill="${c}"/>`;
+      s += `<text x="${bx + bw - 14}" y="${y + 5}" text-anchor="end" font-family="JetBrains Mono,monospace" font-size="14" font-weight="700">${l}</text>`;
+      s += `<text x="${rx + 14}" y="${y + 5}" font-family="JetBrains Mono,monospace" font-size="14" font-weight="700">${r}</text>`;
+      s += `<text x="${W / 2}" y="${y - 8}" text-anchor="middle" font-size="12" fill="currentColor" opacity=".75">${label}</text>`;
+    });
+    if (extra === 'crsf') {
+      const y = top + rows.length * row + 34;
+      s += `<line x1="${bx + bw / 2}" y1="${y - 26}" x2="${bx + bw / 2}" y2="${y + 6}" stroke="var(--orange)" stroke-width="5"/>`;
+      s += `<text x="${bx + bw / 2 + 12}" y="${y + 4}" font-family="JetBrains Mono,monospace" font-size="14" font-weight="700">GPIO 17 → CRSF до ESP32 №2 (частина 3)</text>`;
+    }
+    if (extra === 'antenna') {
+      const ax = rx + bw / 2, y = top + rows.length * row + 34;
+      s += `<path d="M${ax} ${y - 26}V${y + 8}M${ax} ${y + 8}l-12-10M${ax} ${y + 8}l12-10" fill="none" stroke="currentColor" stroke-width="2.5"/>`;
+      s += `<text x="${ax - 18}" y="${y + 4}" text-anchor="end" font-size="13" font-weight="700">антена 2.4 ГГц (до живлення!)</text>`;
+    }
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    svg.innerHTML = s.replace(/<text /g, '<text font-family="Manrope,sans-serif" fill="currentColor" ');
+  }
+  function table(el, rows, l, r) {
+    el.innerHTML = `<thead><tr><th>Дріт</th><th>${l}</th><th>${r}</th><th>Навіщо</th></tr></thead><tbody>` +
+      rows.map(([a, b, c, label]) => `<tr><td><span class="sw" style="background:${c}"></span></td><td class="pin">${a}</td><td class="pin">${b}</td><td>${label}</td></tr>`).join('') + '</tbody>';
+  }
+  wiring(document.getElementById('figA'), A, 'Джойстик', 'ESP32 №1', 'crsf');
+  wiring(document.getElementById('figB'), B, 'ESP32 №2', 'E28 (SX1280)', 'antenna');
+  table(document.getElementById('tA'), A, 'Джойстик', 'ESP32 №1');
+  table(document.getElementById('tB'), B, 'ESP32 №2', 'E28');
+}
+</script>
+</body>
+</html>
